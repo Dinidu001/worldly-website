@@ -12,6 +12,14 @@ import {
   updateProfile
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
+import {
+  getDatabase,
+  ref,
+  set,
+  get,
+  update
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyCgjCYqXPeiJz-0tqcfu1suG6iOxSED44A",
   authDomain: "worldly-99c07.firebaseapp.com",
@@ -24,12 +32,19 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
+const database = getDatabase(app);
 const googleProvider = new GoogleAuthProvider();
 
 export {
   app,
   auth,
+  database,
+  ref,
+  set,
+  get,
+  update,
   googleProvider,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
