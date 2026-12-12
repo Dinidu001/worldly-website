@@ -1,407 +1,159 @@
 
-import {
-  auth,
-  database,
-  ref,
-  set,
-  get,
-  googleProvider,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged,
-  updateProfile
-} from "./firebase.js";
+// ==================================
+// WORLDLY AVATAR CUSTOMIZATION
+// ==================================
 
-const $ = (id) => document.getElementById(id);
+const avatarCreator = document.getElementById("avatarCreator");
 
-let currentUser = null;
+const avatarSettings = {
+  name: "Worldly User",
+  skin: "medium",
+  hair: "black",
+  outfit: "purple"
+};
 
-// ------------------------------
-// UI HELPERS
-// ------------------------------
-
-function showToast(message) {
-  const toast = $("toast");
-  if (!toast) return;
-
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3000);
-}
-
-function showAuthModal(mode = "login") {
-  $("authModal")?.classList.add("active");
-  setAuthMode(mode);
-}
-
-function closeAuthModal() {
-  $("authModal")?.classList.remove("active");
-}
-
-function setAuthMode(mode) {
-  const signup = mode === "signup";
-
-  $("modalTitle").textContent = signup ? "Create Account" : "Welcome Back";
-  $("modalSubtitle").textContent = signup
-    ? "Join Worldly and meet new friends."
-    : "Login to continue your journey.";
-
-  $("nameLabel").style.display = signup ? "block" : "none";
-  $("nameInput").required = signup;
-  $("nameInput").style.display = signup ? "block" : "none";
-
-  $("loginTab")?.classList.toggle("active", !signup);
-  $("signupTab")?.classList.toggle("active", signup);
-
-  $("submitBtn").textContent = signup ? "Create Account" : "Login";
-  $("authMessage").textContent = "";
-}
-
-// ------------------------------
-// AUTH MODAL EVENTS
-// ------------------------------
-
-$("navLogin")?.addEventListener("click", () => showAuthModal("login"));
-$("navSignup")?.addEventListener("click", () => showAuthModal("signup"));
-
-$("modalClose")?.addEventListener("click", closeAuthModal);
-$("loginTab")?.addEventListener("click", () => setAuthMode("login"));
-$("signupTab")?.addEventListener("click", () => setAuthMode("signup"));
-
-$("authModal")?.addEventListener("click", (event) => {
-  if (event.target === $("authModal")) closeAuthModal();
-});
-
-// ------------------------------
-// EMAIL LOGIN / SIGNUP
-// ------------------------------
-
-$("authForm")?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const name = $("nameInput").value.trim();
-  const email = $("emailInput").value.trim();
-  const password = $("passwordInput").value;
-  const isSignup = $("signupTab")?.classList.contains("active");
-
-  const button = $("submitBtn");
-  const message = $("authMessage");
-
-  button.disabled = true;
-  button.textContent = "Please wait...";
-  message.textContent = "";
-
-  try {
-    if (isSignup) {
-      if (name.length < 2) {
-        throw new Error("Please enter your name.");
-      }
-
-      const result = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      await updateProfile(result.user, {
-        displayName: name
-      });
-
-      await set(ref(database, `users/${result.user.uid}/profile`), {
-        name,
-        photoURL: "",
-        country: "",
-        bio: "",
-        interests: "",
-        createdAt: Date.now()
-      });
-
-      showToast("Account created successfully!");
-    } else {
-      await signInWithEmailAndPassword(auth, email, password);
-      showToast("Welcome back!");
-    }
-
-    $("authForm").reset();
-    closeAuthModal();
-
-  } catch (error) {
-    message.textContent = getFriendlyError(error);
-  } finally {
-    button.disabled = false;
-    button.textContent = isSignup ? "Create Account" : "Login";
-  }
-});
-
-// ------------------------------
-// GOOGLE LOGIN
-// ------------------------------
-
-$("googleBtn")?.addEventListener("click", async () => {
-  const button = $("googleBtn");
-  const message = $("authMessage");
-
-  button.disabled = true;
-  message.textContent = "";
-
-  try {
-    await signInWithPopup(auth, googleProvider);
-    closeAuthModal();
-    showToast("Google login successful!");
-  } catch (error) {
-    message.textContent = getFriendlyError(error);
-  } finally {
-    button.disabled = false;
-  }
-});
-
-// ------------------------------
-// FRIENDLY ERROR MESSAGES
-// ------------------------------
-
-function getFriendlyError(error) {
-  const errors = {
-    "auth/email-already-in-use": "This email is already registered.",
-    "auth/invalid-email": "Please enter a valid email address.",
-    "auth/weak-password": "Password must contain at least 6 characters.",
-    "auth/invalid-credential": "Incorrect email or password.",
-    "auth/user-not-found": "Account not found.",
-    "auth/wrong-password": "Incorrect password.",
-    "auth/popup-closed-by-user": "Google login was cancelled.",
-    "auth/network-request-failed": "Network error. Please try again."
-  };
-
-  return errors[error.code] || error.message || "Something went wrong.";
-}
-
-// ------------------------------
-// AUTH STATE
-// ------------------------------
-
-onAuthStateChanged(auth, async (user) => {
-  currentUser = user;
-
-  if (user) {
-    $("userNameDisplay").textContent =
-      user.displayName || user.email?.split("@")[0] || "Worldly User";
-
-    $("navLogin")?.classList.add("hidden");
-    $("navSignup")?.classList.add("hidden");
-    $("logoutBtn")?.classList.remove("hidden");
-
-    await loadProfile();
-
-  } else {
-    $("userNameDisplay").textContent = "Guest";
-
-    $("navLogin")?.classList.remove("hidden");
-    $("navSignup")?.classList.remove("hidden");
-    $("logoutBtn")?.classList.add("hidden");
-
-    $("profileSection")?.classList.add("hidden");
-  }
-
-  updateConnectionStatus(user);
-});
-
-// ------------------------------
-// LOGOUT
-// ------------------------------
-
-$("logoutBtn")?.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    showToast("You have logged out.");
-  } catch (error) {
-    showToast(getFriendlyError(error));
-  }
-});
-
-// ------------------------------
-// PROFILE SECTION
-// ------------------------------
-
-$("closeProfileBtn")?.addEventListener("click", () => {
-  $("profileSection")?.classList.add("hidden");
-});
-
-$("profileDisplayName")?.addEventListener("click", () => {
-  openProfile();
-});
-
-async function openProfile() {
+function openAvatarCreator() {
   if (!currentUser) {
     showAuthModal("login");
     return;
   }
 
-  $("profileSection")?.classList.remove("hidden");
-  await loadProfile();
+  avatarCreator?.classList.add("active");
+
+  const saved = localStorage.getItem(
+    `worldlyAvatar_${currentUser.uid}`
+  );
+
+  if (saved) {
+    Object.assign(avatarSettings, JSON.parse(saved));
+  }
+
+  $("avatarNameInput").value = avatarSettings.name;
+  $("avatarSkin").value = avatarSettings.skin;
+  $("avatarHair").value = avatarSettings.hair;
+  $("avatarOutfit").value = avatarSettings.outfit;
 }
 
-async function loadProfile() {
+$("avatarCustomizeBtn")?.addEventListener(
+  "click",
+  openAvatarCreator
+);
+
+$("closeAvatarCreator")?.addEventListener("click", () => {
+  avatarCreator?.classList.remove("active");
+});
+
+$("saveAvatarBtn")?.addEventListener("click", async () => {
   if (!currentUser) return;
 
-  try {
-    const snapshot = await get(
-      ref(database, `users/${currentUser.uid}/profile`)
-    );
+  avatarSettings.name =
+    $("avatarNameInput").value.trim() || "Worldly User";
 
-    if (!snapshot.exists()) return;
+  avatarSettings.skin = $("avatarSkin").value;
+  avatarSettings.hair = $("avatarHair").value;
+  avatarSettings.outfit = $("avatarOutfit").value;
 
-    const profile = snapshot.val();
+  localStorage.setItem(
+    `worldlyAvatar_${currentUser.uid}`,
+    JSON.stringify(avatarSettings)
+  );
 
-    $("profileName").value = profile.name || "";
-    $("profilePhotoURL").value = profile.photoURL || "";
-    $("profileCountry").value = profile.country || "";
-    $("profileBio").value = profile.bio || "";
-    $("profileInterests").value = profile.interests || "";
+  $("avatarName").textContent = avatarSettings.name;
 
-    $("profileDisplayName").textContent =
-      profile.name || currentUser.displayName || "Worldly User";
+  window.dispatchEvent(
+    new CustomEvent("worldly:avatar-update", {
+      detail: { ...avatarSettings }
+    })
+  );
 
-    $("profileDisplayCountry").textContent =
-      profile.country || "Your country";
+  avatarCreator?.classList.remove("active");
 
-    $("profileDisplayBio").textContent =
-      profile.bio || "Tell the world about yourself.";
+  showToast("Avatar saved successfully!");
+});
 
-    const photo = $("profilePhoto");
+// ==================================
+// WORLDLY BOTTLE COMPOSER
+// ==================================
 
-    if (photo) {
-      if (profile.photoURL) {
-        photo.src = profile.photoURL;
-        photo.style.display = "block";
-      } else {
-        photo.removeAttribute("src");
+const bottleComposer = $("bottleComposer");
+
+$("writeBottleBtn")?.addEventListener("click", () => {
+  if (!currentUser) {
+    showAuthModal("login");
+    return;
+  }
+
+  bottleComposer?.classList.add("active");
+  $("bottleMessage").focus();
+});
+
+$("closeBottleComposer")?.addEventListener("click", () => {
+  bottleComposer?.classList.remove("active");
+});
+
+$("bottleMessage")?.addEventListener("input", () => {
+  const message = $("bottleMessage").value;
+
+  $("bottlePaper").textContent =
+    message || "Your message will appear here...";
+
+  $("messageCharCount").textContent =
+    `${message.length}/250`;
+});
+
+// ==================================
+// THROW MESSAGE BOTTLE
+// ==================================
+
+$("throwBottleBtn")?.addEventListener("click", async () => {
+  if (!currentUser) {
+    showAuthModal("login");
+    return;
+  }
+
+  const message = $("bottleMessage").value.trim();
+
+  if (!message) {
+    $("bottleStatus").textContent =
+      "Please write a message first.";
+    return;
+  }
+
+  if (message.length > 250) {
+    $("bottleStatus").textContent =
+      "Message must be under 250 characters.";
+    return;
+  }
+
+  const button = $("throwBottleBtn");
+
+  button.disabled = true;
+  $("bottleStatus").textContent = "Preparing your bottle...";
+
+  window.dispatchEvent(
+    new CustomEvent("worldly:throw-bottle", {
+      detail: {
+        message,
+        senderId: currentUser.uid,
+        senderName: currentUser.displayName || "Worldly User"
       }
-    }
+    })
+  );
 
-  } catch (error) {
-    console.error("Profile loading error:", error);
-    showToast("Could not load your profile.");
-  }
-}
+  $("bottleMessage").value = "";
+  $("bottlePaper").textContent =
+    "Your message will appear here...";
 
-// ------------------------------
-// SAVE PROFILE
-// ------------------------------
+  $("messageCharCount").textContent = "0/250";
 
-$("profileForm")?.addEventListener("submit", async (event) => {
-  event.preventDefault();
+  $("bottleStatus").textContent =
+    "Your bottle is ready to travel!";
 
-  if (!currentUser) {
-    showAuthModal("login");
-    return;
-  }
-
-  const name = $("profileName").value.trim();
-  const photoURL = $("profilePhotoURL").value.trim();
-  const country = $("profileCountry").value.trim();
-  const bio = $("profileBio").value.trim();
-  const interests = $("profileInterests").value.trim();
-
-  const message = $("profileMessage");
-
-  if (name.length < 2) {
-    message.textContent = "Please enter a valid name.";
-    return;
-  }
-
-  try {
-    message.textContent = "Saving profile...";
-
-    await set(ref(database, `users/${currentUser.uid}/profile`), {
-      name,
-      photoURL,
-      country,
-      bio,
-      interests,
-      updatedAt: Date.now()
-    });
-
-    await updateProfile(currentUser, {
-      displayName: name,
-      photoURL: photoURL || null
-    });
-
-    await loadProfile();
-
-    message.textContent = "Profile saved successfully!";
-    showToast("Your profile has been updated!");
-
-  } catch (error) {
-    console.error("Profile save error:", error);
-    message.textContent = getFriendlyError(error);
-  }
+  setTimeout(() => {
+    bottleComposer?.classList.remove("active");
+    $("bottleStatus").textContent = "";
+    button.disabled = false;
+  }, 1200);
 });
 
-// ------------------------------
-// PROFILE PHOTO PREVIEW
-// ------------------------------
-
-$("profilePhotoURL")?.addEventListener("input", () => {
-  const url = $("profilePhotoURL").value.trim();
-  const photo = $("profilePhoto");
-
-  if (!photo) return;
-
-  if (url) {
-    photo.src = url;
-  } else {
-    photo.removeAttribute("src");
-  }
-});
-
-$("profilePhoto")?.addEventListener("error", () => {
-  $("profilePhoto").removeAttribute("src");
-});
-
-// ------------------------------
-// CONNECTION STATUS
-// ------------------------------
-
-function updateConnectionStatus(user) {
-  const status = $("connectionStatus");
-  if (!status) return;
-
-  if (user) {
-    status.textContent = "Connected to Worldly";
-    status.classList.add("connected");
-  } else {
-    status.textContent = "Welcome to Worldly";
-    status.classList.remove("connected");
-  }
-}
-
-// ------------------------------
-// INITIAL SETUP
-// ------------------------------
-
-$("enterIslandBtn")?.addEventListener("click", () => {
-  if (!currentUser) {
-    showAuthModal("login");
-    return;
-  }
-
-  $("islandGame")?.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
-});
-
-$("avatarCustomizeBtn")?.addEventListener("click", () => {
-  if (!currentUser) {
-    showAuthModal("login");
-    return;
-  }
-
-  $("avatarCreator")?.classList.remove("hidden");
-});
-
-console.log("Worldly app initialized successfully!");
+console.log("Worldly Avatar and Bottle Controls Ready!");
