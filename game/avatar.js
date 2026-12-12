@@ -1,165 +1,236 @@
 
-/* ==================================
-   WORLDLY AVATAR CREATOR
-================================== */
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-#avatarCreator {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(3, 8, 24, .82);
-  backdrop-filter: blur(14px);
-}
+// ==================================
+// WORLDLY AVATAR SYSTEM
+// ==================================
 
-#avatarCreator.active {
-  display: flex;
-}
+export function createAvatar(scene, options = {}) {
+  const avatar = new THREE.Group();
 
-.avatar-panel {
-  position: relative;
-  width: min(100%, 460px);
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 28px;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 25px;
-  background: linear-gradient(145deg, #20213c, #111225);
-  color: #fff;
-  box-shadow: 0 25px 80px rgba(0,0,0,.5);
-}
+  const skinColors = {
+    light: "#f5c9a5",
+    medium: "#c98b65",
+    tan: "#a96c48",
+    dark: "#70452f"
+  };
 
-.avatar-panel h2 {
-  margin: 0 0 8px;
-  font-size: 24px;
-  font-weight: 850;
-}
+  const hairColors = {
+    black: "#211b22",
+    brown: "#59351f",
+    blonde: "#e4bd62",
+    red: "#9e392d"
+  };
 
-.avatar-panel p {
-  color: #aaa9c3;
-  font-size: 13px;
-}
+  const outfitColors = {
+    purple: "#9065ff",
+    blue: "#397ce5",
+    green: "#35a878",
+    red: "#e34e63",
+    black: "#292b3c"
+  };
 
-#closeAvatarCreator {
-  position: absolute;
-  top: 15px;
-  right: 16px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255,255,255,.1);
-  color: #fff;
-  font-size: 20px;
-  cursor: pointer;
-}
+  const skin = new THREE.MeshStandardMaterial({
+    color: skinColors[options.skin] || skinColors.medium,
+    roughness: 0.8
+  });
 
-/* AVATAR PREVIEW */
+  const hair = new THREE.MeshStandardMaterial({
+    color: hairColors[options.hair] || hairColors.black,
+    roughness: 0.9
+  });
 
-#avatarPreview {
-  position: relative;
-  width: 100%;
-  height: 190px;
-  margin: 20px 0;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255,255,255,.1);
-  border-radius: 20px;
-  background: radial-gradient(circle at 50% 35%, #454879, #171a34 75%);
-}
+  const outfit = new THREE.MeshStandardMaterial({
+    color: outfitColors[options.outfit] || outfitColors.purple,
+    roughness: 0.8
+  });
 
-#avatarPreview canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+  const dark = new THREE.MeshStandardMaterial({
+    color: "#24202b"
+  });
 
-/* FORM GROUPS */
+  const white = new THREE.MeshStandardMaterial({
+    color: "#ffffff"
+  });
 
-.avatar-option {
-  margin: 18px 0;
-}
+  // BODY
+  const body = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.32, 0.55, 5, 12),
+    outfit
+  );
 
-.avatar-option label {
-  display: block;
-  margin-bottom: 9px;
-  color: #e8e6ff;
-  font-size: 13px;
-  font-weight: 750;
-}
+  body.position.y = 1.05;
+  avatar.add(body);
 
-#avatarNameInput,
-#avatarSkin,
-#avatarHair,
-#avatarOutfit {
-  width: 100%;
-  padding: 13px 14px;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 12px;
-  outline: none;
-  background: #101124;
-  color: #fff;
-  font: inherit;
-  font-size: 14px;
-}
+  // HEAD
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.31, 24, 24),
+    skin
+  );
 
-#avatarNameInput:focus,
-#avatarSkin:focus,
-#avatarHair:focus,
-#avatarOutfit:focus {
-  border-color: #9270ff;
-  box-shadow: 0 0 0 3px rgba(146,112,255,.13);
-}
+  head.position.y = 1.85;
+  avatar.add(head);
 
-/* SELECT OPTIONS */
+  // HAIR
+  const hairTop = new THREE.Mesh(
+    new THREE.SphereGeometry(
+      0.325,
+      24,
+      16,
+      0,
+      Math.PI * 2,
+      0,
+      Math.PI * 0.55
+    ),
+    hair
+  );
 
-#avatarSkin option,
-#avatarHair option,
-#avatarOutfit option {
-  background: #17182d;
-  color: #fff;
-}
+  hairTop.position.y = 1.91;
+  avatar.add(hairTop);
 
-/* SAVE AVATAR */
+  // EYES
+  for (const x of [-0.105, 0.105]) {
+    const eye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.035, 12, 12),
+      white
+    );
 
-#saveAvatarBtn {
-  width: 100%;
-  margin-top: 15px;
-  padding: 14px;
-  border: 0;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #9365ff, #568dff);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 850;
-  cursor: pointer;
-  transition: transform .2s, filter .2s;
-}
+    eye.position.set(x, 1.88, 0.275);
+    avatar.add(eye);
 
-#saveAvatarBtn:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.12);
-}
+    const pupil = new THREE.Mesh(
+      new THREE.SphereGeometry(0.018, 10, 10),
+      dark
+    );
 
-#saveAvatarBtn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-  .avatar-panel {
-    padding: 22px 18px;
-    border-radius: 20px;
+    pupil.position.set(x, 1.88, 0.305);
+    avatar.add(pupil);
   }
 
-  #avatarPreview {
-    height: 165px;
+  // LEGS
+  const leftLeg = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.105, 0.42, 4, 8),
+    outfit
+  );
+
+  const rightLeg = leftLeg.clone();
+
+  leftLeg.position.set(-0.13, 0.38, 0);
+  rightLeg.position.set(0.13, 0.38, 0);
+
+  avatar.add(leftLeg, rightLeg);
+
+  // ARMS
+  const leftArm = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.09, 0.38, 4, 8),
+    skin
+  );
+
+  const rightArm = leftArm.clone();
+
+  leftArm.position.set(-0.39, 1.12, 0);
+  rightArm.position.set(0.39, 1.12, 0);
+
+  leftArm.rotation.z = 0.18;
+  rightArm.rotation.z = -0.18;
+
+  avatar.add(leftArm, rightArm);
+
+  // HANDS
+  for (const x of [-0.39, 0.39]) {
+    const hand = new THREE.Mesh(
+      new THREE.SphereGeometry(0.095, 12, 12),
+      skin
+    );
+
+    hand.position.set(x, 0.83, 0);
+    avatar.add(hand);
+  }
+
+  // SHOES
+  const shoeMaterial = new THREE.MeshStandardMaterial({
+    color: "#242432"
+  });
+
+  for (const x of [-0.13, 0.13]) {
+    const shoe = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 12, 10),
+      shoeMaterial
+    );
+
+    shoe.scale.set(1, 0.55, 1.5);
+    shoe.position.set(x, 0.09, 0.07);
+    avatar.add(shoe);
+  }
+
+  avatar.userData = {
+    body,
+    head,
+    leftLeg,
+    rightLeg,
+    leftArm,
+    rightArm,
+    skin,
+    hair,
+    outfit,
+    skinColors,
+    hairColors,
+    outfitColors
+  };
+
+  avatar.scale.setScalar(0.85);
+
+  scene.add(avatar);
+
+  return avatar;
+}
+
+// ==================================
+// CHANGE AVATAR APPEARANCE
+// ==================================
+
+export function updateAvatarAppearance(avatar, options = {}) {
+  if (!avatar || !avatar.userData) return;
+
+  const data = avatar.userData;
+
+  if (options.skin && data.skinColors[options.skin]) {
+    data.skin.color.set(data.skinColors[options.skin]);
+  }
+
+  if (options.hair && data.hairColors[options.hair]) {
+    data.hair.color.set(data.hairColors[options.hair]);
+  }
+
+  if (options.outfit && data.outfitColors[options.outfit]) {
+    data.outfit.color.set(data.outfitColors[options.outfit]);
+  }
+}
+
+// ==================================
+// AVATAR ANIMATION
+// ==================================
+
+export function animateAvatar(avatar, moving = false, time = 0) {
+  if (!avatar || !avatar.userData) return;
+
+  const data = avatar.userData;
+
+  if (moving) {
+    data.leftLeg.rotation.x = Math.sin(time * 7) * 0.55;
+    data.rightLeg.rotation.x = -Math.sin(time * 7) * 0.55;
+
+    data.leftArm.rotation.x = -Math.sin(time * 7) * 0.35;
+    data.rightArm.rotation.x = Math.sin(time * 7) * 0.35;
+
+    data.body.position.y = 1.05 + Math.abs(Math.sin(time * 7)) * 0.06;
+  } else {
+    data.leftLeg.rotation.x = 0;
+    data.rightLeg.rotation.x = 0;
+
+    data.leftArm.rotation.x = 0;
+    data.rightArm.rotation.x = 0;
+
+    data.body.position.y = 1.05 + Math.sin(time * 2) * 0.025;
   }
 }
