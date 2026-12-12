@@ -1,237 +1,412 @@
 
-/* =================================
-   WORLDLY 3D ISLAND GAME
-================================= */
-
-.island-game-section {
-  width: 100%;
-  padding: 70px 20px;
-  background: var(--bg, #0c0c19);
-}
-
-.island-game-section .section-heading {
-  text-align: center;
-  margin-bottom: 30px;
-
-}
-
-.island-game-section .section-heading h2 {
-  color: var(--text, #ffffff);
-  font-size: clamp(26px, 4vw, 40px);
-  font-weight: 800;
-  margin-bottom: 12px;
-}
-
-.island-game-section .section-heading p {
-  color: var(--muted, #a4a2bc);
-  font-size: 15px;
-}
-
-/* GAME CONTAINER */
+/* ==================================
+   WORLDLY ISLAND GAME UI
+================================== */
 
 #islandGame {
   position: relative;
   width: 100%;
-  max-width: 1200px;
-  min-height: 600px;
-  margin: auto;
+  min-height: 650px;
+  margin: 35px auto;
   overflow: hidden;
-  border-radius: 24px;
-  background: #87ceeb;
-  border: 1px solid rgba(255,255,255,0.15);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  isolation: isolate;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 28px;
+  background: #071d35;
+  box-shadow: 0 25px 80px rgba(0,0,0,.35);
+  color: #fff;
 }
 
-/* 3D CANVAS */
+/* GAME CANVAS */
 
 #islandCanvas {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 600px;
+  height: 100%;
+  display: block;
+  z-index: 1;
   outline: none;
+}
+
+/* GAME OVERLAY */
+
+.game-overlay {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.game-overlay button,
+.game-overlay input {
+  pointer-events: auto;
+}
+
+/* TOP BAR */
+
+.game-topbar {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.game-logo {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: white;
+  text-shadow: 0 2px 12px #00152c;
+}
+
+/* DAILY BOTTLE COUNTER */
+
+#bottleCount {
+  position: absolute;
+  top: 85px;
+  left: 20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 16px;
+  background: rgba(5,20,42,.72);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#bottleCount::before {
+  content: "🍾";
+  font-size: 23px;
+}
+
+/* AVATAR NAME */
+
+#avatarNameTag {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: 120px;
+  transform: translateX(-50%);
+  padding: 7px 15px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 30px;
+  background: rgba(8,20,35,.75);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+}
+
+#avatarName {
+  color: #fff;
+}
+
+/* FLOATING MESSAGE */
+
+#floatingMessage {
+  position: absolute;
+  z-index: 12;
+  top: 145px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: 12px 18px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 15px;
+  background: rgba(10,25,45,.85);
+  color: white;
+  text-align: center;
+  font-size: 13px;
+  backdrop-filter: blur(12px);
+}
+
+/* GAME ACTION BUTTONS */
+
+#enterIslandBtn,
+#avatarCustomizeBtn,
+#writeBottleBtn {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.2);
+  color: white;
+  cursor: pointer;
+  transition: transform .2s, background .2s;
+  box-shadow: 0 8px 25px rgba(0,0,0,.25);
+}
+
+#enterIslandBtn:hover,
+#avatarCustomizeBtn:hover,
+#writeBottleBtn:hover {
+  transform: translateY(-3px);
+}
+
+/* ENTER ISLAND */
+
+#enterIslandBtn {
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  padding: 13px 25px;
+  border-radius: 30px;
+  background: linear-gradient(135deg,#9467ff,#5d80ff);
+  font-weight: 800;
+}
+
+#enterIslandBtn:hover {
+  transform: translate(-50%,-3px);
+}
+
+/* AVATAR CUSTOMIZE */
+
+#avatarCustomizeBtn {
+  right: 22px;
+  bottom: 22px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(15,30,55,.85);
+  font-size: 22px;
+}
+
+/* WRITE BOTTLE */
+
+#writeBottleBtn {
+  right: 22px;
+  top: 85px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#a477ff,#6c63ff);
+  font-size: 25px;
 }
 
 /* GAME LOADING */
 
-.game-loading {
+#gameLoading {
   position: absolute;
-  inset: 0;
   z-index: 20;
+  inset: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 15px;
+  justify-content: center;
+  background: rgba(4,17,35,.9);
   color: white;
-  background: linear-gradient(135deg, #075985, #0e7490);
-  transition: opacity 0.5s ease;
-}
-
-.game-loading span {
-  font-size: 65px;
-  animation: islandLoading 1.5s infinite ease-in-out;
-}
-
-.game-loading p {
-  font-size: 17px;
-  font-weight: 600;
-}
-
-@keyframes islandLoading {
-  0%, 100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-15px);
-  }
-}
-
-/* GAME INFORMATION */
-
-.game-info {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  pointer-events: none;
-  z-index: 5;
-}
-
-.game-location,
-.game-weather {
-  padding: 12px 16px;
-  border-radius: 14px;
-  color: white;
-  background: rgba(10, 20, 40, 0.65);
-  backdrop-filter: blur(12px);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-/* GAME CONTROLS */
-
-.game-controls {
-  position: absolute;
-  bottom: 22px;
-  left: 22px;
-  z-index: 5;
-}
-
-.game-controls button {
-  padding: 14px 24px;
-  border: none;
-  border-radius: 14px;
-  cursor: pointer;
-  color: white;
-  background: linear-gradient(135deg, #8957ff, #4c83ff);
   font-size: 15px;
   font-weight: 700;
-  box-shadow: 0 8px 25px rgba(70, 70, 180, 0.4);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: opacity .4s;
 }
 
-.game-controls button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(70, 70, 180, 0.55);
+#gameLoading.hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
-.game-controls p {
-  margin-top: 10px;
-  padding: 8px 12px;
-  width: fit-content;
-  border-radius: 10px;
+/* BOTTLE COMPOSER */
+
+#bottleComposer,
+#avatarCreator,
+#messageModal {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,8,22,.78);
+  backdrop-filter: blur(12px);
+}
+
+#bottleComposer.active,
+#avatarCreator.active,
+#messageModal.active {
+  display: flex;
+}
+
+/* PANELS */
+
+.bottle-panel,
+.avatar-panel,
+.message-panel {
+  position: relative;
+  width: min(100%,460px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 24px;
+  background: #17182d;
   color: white;
-  background: rgba(10, 20, 40, 0.65);
+  box-shadow: 0 25px 80px rgba(0,0,0,.5);
+}
+
+/* CLOSE BUTTONS */
+
+#closeBottleComposer,
+#closeAvatarCreator,
+#closeMessageModal {
+  position: absolute;
+  top: 15px;
+  right: 16px;
+  width: 35px;
+  height: 35px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.1);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* BOTTLE PAPER */
+
+#bottlePreview {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+#bottlePaper {
+  width: 85%;
+  min-height: 120px;
+  padding: 18px;
+  border-radius: 8px;
+  background: #f4e5bd;
+  color: #44351e;
+  box-shadow: 0 8px 20px rgba(0,0,0,.2);
+  transform: rotate(-2deg);
+  font-family: Georgia,serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* MESSAGE INPUT */
+
+#bottleMessage {
+  width: 100%;
+  min-height: 130px;
+  padding: 15px;
+  resize: vertical;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  outline: none;
+  background: #101124;
+  color: white;
+  font: inherit;
+}
+
+#bottleMessage:focus {
+  border-color: #9270ff;
+  box-shadow: 0 0 0 3px rgba(146,112,255,.15);
+}
+
+/* CHARACTER COUNT */
+
+#messageCharCount {
+  margin-top: 8px;
+  color: #aaa7c2;
+  text-align: right;
   font-size: 12px;
 }
 
-/* BOTTLE INFORMATION */
+/* THROW BUTTON */
 
-.bottle-info {
-  position: absolute;
-  right: 22px;
-  bottom: 22px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 300px;
-  padding: 13px 16px;
-  border: 1px solid rgba(255,255,255,0.2);
+#throwBottleBtn {
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px;
+  border: 0;
   border-radius: 14px;
+  background: linear-gradient(135deg,#9365ff,#568dff);
   color: white;
-  background: rgba(10, 20, 40, 0.65);
-  backdrop-filter: blur(12px);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#throwBottleBtn:hover {
+  filter: brightness(1.12);
+}
+
+#bottleStatus {
+  margin-top: 12px;
+  color: #bdb8d9;
+  text-align: center;
   font-size: 13px;
 }
 
-/* MOBILE RESPONSIVE */
+/* FOUND BOTTLES */
 
-@media (max-width: 768px) {
+#foundBottles {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
 
-  .island-game-section {
-    padding: 45px 12px;
-  }
+.found-bottle {
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 15px;
+  background: rgba(255,255,255,.05);
+}
 
+/* MOBILE */
+
+@media (max-width: 600px) {
   #islandGame {
-    min-height: 500px;
-    border-radius: 16px;
+    min-height: 560px;
+    border-radius: 18px;
   }
 
-  #islandCanvas {
-    height: 500px;
-  }
-
-  .game-info {
-    top: 12px;
+  #bottleCount {
+    top: 75px;
     left: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  #writeBottleBtn {
+    top: 75px;
     right: 12px;
+    width: 50px;
+    height: 50px;
   }
 
-  .game-location,
-  .game-weather {
-    padding: 9px 11px;
-    font-size: 11px;
+  #avatarCustomizeBtn {
+    right: 12px;
+    bottom: 15px;
+    width: 48px;
+    height: 48px;
   }
 
-  .game-controls {
-    bottom: 12px;
-    left: 12px;
-  }
-
-  .game-controls button {
-    padding: 12px 15px;
+  #enterIslandBtn {
+    bottom: 17px;
+    padding: 12px 20px;
     font-size: 13px;
   }
 
-  .game-controls p {
-    font-size: 10px;
+  #avatarNameTag {
+    bottom: 105px;
   }
 
-  .bottle-info {
-    right: 12px;
-    bottom: 12px;
-    max-width: 145px;
-    padding: 10px;
-    font-size: 10px;
-  }
-}
-
-@media (max-width: 420px) {
-
-  .bottle-info {
-    display: none;
-  }
-
-  #islandGame {
-    min-height: 450px;
-  }
-
-  #islandCanvas {
-    height: 450px;
+  .bottle-panel,
+  .avatar-panel,
+  .message-panel {
+    padding: 22px 18px;
   }
 }
