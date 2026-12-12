@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111126">
+  <meta name="description" content="Meet the world and make real friends with Worldly.">
+  <title>Worldly — Meet the World</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="navbar">
+    <a class="brand" href="#">
+      <span class="brand-icon">W</span>
+      <span>worldly<span class="brand-dot">.</span></span>
+    </a>
+    <nav>
+      <a href="#discover">Discover</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="nav-actions">
+      <button id="themeBtn" class="icon-btn" aria-label="Switch theme">☀</button>
+      <button class="btn btn-outline" id="navLogin">Log in</button>
+      <button class="btn btn-primary" id="navSignup">Join Worldly <span>↗</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow"><span class="live-dot"></span> YOUR WORLD IS WAITING</div>
+        <h1>Friendship has<br>no <span class="gradient-text">borders.</span></h1>
+        <p class="hero-description">
+          Meet amazing people, discover new cultures, and build
+          genuine friendships across the world.
+        </p>
+        <div class="hero-buttons">
+          <button class="btn btn-primary btn-large" id="heroJoin">Find your people <span>→</span></button>
+          <a class="btn btn-glass btn-large" href="#discover">Explore community</a>
+        </div>
+        <div class="hero-note">
+          <span class="avatar-stack"><i>🌎</i><i>👩🏻</i><i>👨🏽</i><i>👩🏿</i></span>
+          <span>One world. Countless connections.</span>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="world-globe">🌍</div>
+        <div class="float-card card-top"><span>🇯🇵</span><div><b>Tokyo, Japan</b><small>Discover a new culture</small></div></div>
+        <div class="float-card card-bottom"><span>💬</span><div><b>New conversations</b><small>Your next friend is out there</small></div></div>
+        <div class="sparkle sparkle-one">✦</div>
+        <div class="sparkle sparkle-two">✧</div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div><strong>🌎</strong><span>One global community</span></div>
+      <div><strong>💬</strong><span>Meaningful conversations</span></div>
+      <div><strong>🤝</strong><span>Friendships without borders</span></div>
+    </section>
+
+    <section class="discover-section" id="discover">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">EXPLORE THE WORLD</span>
+          <h2>People worth <span class="gradient-text">meeting.</span></h2>
+          <p>Every friendship starts with a hello.</p>
+        </div>
+        <span class="preview-label">PREVIEW PROFILES</span>
+      </div>
+      <div class="people-grid">
+        <article class="person-card">
+          <div class="person-cover cover-one"><span>🇯🇵</span></div>
+          <div class="person-info"><div class="person-avatar">👩🏻</div><h3>Yuki</h3><p>Tokyo, Japan</p><span class="interest">Culture · Music</span></div>
+        </article>
+        <article class="person-card">
+          <div class="person-cover cover-two"><span>🇧🇷</span></div>
+          <div class="person-info"><div class="person-avatar">👨🏽</div><h3>Lucas</h3><p>São Paulo, Brazil</p><span class="interest">Travel · Football</span></div>
+        </article>
+        <article class="person-card">
+          <div class="person-cover cover-three"><span>🇫🇷</span></div>
+          <div class="person-info"><div class="person-avatar">👩🏼</div><h3>Amélie</h3><p>Paris, France</p><span class="interest">Art · Photography</span></div>
+        </article>
+      </div>
+      <p class="preview-note">These are sample design profiles, not real registered users.</p>
+    </section>
+
+    <section class="join-banner" id="about">
+      <div><span class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span><h2>Make the world<br>feel a little smaller.</h2></div>
+      <button class="btn btn-primary btn-large" id="bottomJoin">Join Worldly <span>→</span></button>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-icon">W</span><span>worldly<span class="brand-dot">.</span></span></a><span>Meet the World. Make Real Friends.</span><span>© 2026 Worldly</span></footer>
+
+  <div class="modal hidden" id="authModal">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose">×</button>
+      <div class="modal-logo">W</div>
+      <h2 id="modalTitle">Join Worldly</h2>
+      <p id="modalSubtitle">Your global friendships start here.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab">Log in</button>
+        <button class="auth-tab" id="signupTab">Create account</button>
+      </div>
+      <form id="authForm">
+        <label id="nameLabel" class="hidden">Your name</label>
+        <input id="nameInput" class="hidden" type="text" placeholder="Enter your name">
+        <label>Email address</label>
+        <input id="emailInput" type="email" placeholder="you@example.com" required>
+        <label>Password</label>
+        <input id="passwordInput" type="password" placeholder="At least 6 characters" minlength="6" required>
+        <button class="btn btn-primary submit-btn" id="submitBtn" type="submit">Log in</button>
+      </form>
+      <div class="separator"><span>OR</span></div>
+      <button class="google-btn" id="googleBtn"><b>G</b> Continue with Google</button>
+      <p class="auth-message" id="authMessage" role="status"></p>
+      <p class="terms">By continuing, you agree to use Worldly respectfully and safely.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
