@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +10,7 @@
   <title>Worldly — Meet the World</title>
 
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="game/game.css">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,6 +30,7 @@
     </a>
 
     <nav>
+      <a href="#islandGameSection">Island World</a>
       <a href="#discover">Discover</a>
       <a href="#about">About</a>
     </nav>
@@ -62,7 +64,6 @@
 
         <p>Show the world who you are.</p>
 
-        <!-- PROFILE PREVIEW -->
         <div class="profile-card">
 
           <img
@@ -85,8 +86,6 @@
 
         </div>
 
-
-        <!-- EDIT PROFILE FORM -->
         <div class="profile-edit">
 
           <h3>Edit Your Profile</h3>
@@ -103,7 +102,6 @@
               maxlength="50"
             >
 
-
             <label for="profilePhotoURL">Profile Photo URL</label>
 
             <input
@@ -111,7 +109,6 @@
               type="url"
               placeholder="https://example.com/photo.jpg"
             >
-
 
             <label for="profileCountry">Country</label>
 
@@ -122,7 +119,6 @@
               maxlength="60"
             >
 
-
             <label for="profileBio">About Me</label>
 
             <textarea
@@ -130,7 +126,6 @@
               placeholder="Tell the world about yourself..."
               maxlength="500"
             ></textarea>
-
 
             <label for="profileInterests">Interests</label>
 
@@ -140,7 +135,6 @@
               placeholder="Music, Gaming, Travel..."
               maxlength="200"
             >
-
 
             <button
               type="submit"
@@ -154,6 +148,77 @@
 
           <p id="profileMessage" role="status"></p>
 
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- WORLDLY ISLAND GAME -->
+    <section id="islandGameSection" class="island-game-section">
+
+      <div class="section-heading">
+
+        <div>
+          <span class="eyebrow">YOUR NEW WORLD</span>
+
+          <h2>
+            Welcome to <span class="gradient-text">Island World.</span>
+          </h2>
+
+          <p>
+            Explore your island and discover messages from around the world.
+          </p>
+        </div>
+
+      </div>
+
+      <div id="islandGame">
+
+        <!-- 3D GAME CANVAS -->
+        <canvas id="islandCanvas"></canvas>
+
+        <!-- GAME LOADING MESSAGE -->
+        <div id="gameLoading" class="game-loading">
+          <span>🌴</span>
+          <p>Preparing your island...</p>
+        </div>
+
+        <!-- GAME INFORMATION -->
+        <div class="game-info">
+
+          <div class="game-location">
+            <span>📍</span>
+            <div>
+              <strong>Worldly Island</strong>
+              <small>Your peaceful little world</small>
+            </div>
+          </div>
+
+          <div class="game-weather">
+            ☀️ Sunny
+          </div>
+
+        </div>
+
+        <!-- GAME CONTROLS -->
+        <div class="game-controls">
+
+          <button id="enterIslandBtn" type="button">
+            🌴 Enter Island
+          </button>
+
+          <p>
+            Use W A S D or Arrow Keys to move
+          </p>
+
+        </div>
+
+        <!-- BOTTLE INFORMATION -->
+        <div class="bottle-info">
+          <span>🍾</span>
+          <span>Messages from the ocean are coming soon!</span>
         </div>
 
       </div>
@@ -207,7 +272,6 @@
         </div>
 
       </div>
-
 
       <div class="hero-art">
 
@@ -269,7 +333,6 @@
       <div class="section-heading">
 
         <div>
-
           <span class="eyebrow">EXPLORE THE WORLD</span>
 
           <h2>
@@ -283,7 +346,6 @@
         <span class="preview-label">PREVIEW PROFILES</span>
 
       </div>
-
 
       <div class="people-grid">
 
@@ -307,7 +369,6 @@
 
         </article>
 
-
         <article class="person-card">
 
           <div class="person-cover cover-two">
@@ -327,7 +388,6 @@
           </div>
 
         </article>
-
 
         <article class="person-card">
 
@@ -413,7 +473,6 @@
         Your global friendships start here.
       </p>
 
-
       <div class="auth-tabs">
 
         <button class="auth-tab active" id="loginTab">
@@ -425,7 +484,6 @@
         </button>
 
       </div>
-
 
       <form id="authForm">
 
@@ -440,7 +498,6 @@
           placeholder="Enter your name"
         >
 
-
         <label>Email address</label>
 
         <input
@@ -449,7 +506,6 @@
           placeholder="you@example.com"
           required
         >
-
 
         <label>Password</label>
 
@@ -461,7 +517,6 @@
           required
         >
 
-
         <button
           class="btn btn-primary submit-btn"
           id="submitBtn"
@@ -472,16 +527,13 @@
 
       </form>
 
-
       <div class="separator">
         <span>OR</span>
       </div>
 
-
       <button class="google-btn" id="googleBtn">
         <b>G</b> Continue with Google
       </button>
-
 
       <p class="auth-message" id="authMessage" role="status"></p>
 
@@ -498,8 +550,12 @@
   <div class="toast" id="toast"></div>
 
 
-  <!-- JAVASCRIPT -->
+  <!-- MAIN APPLICATION -->
   <script type="module" src="app.js"></script>
+
+  <!-- 3D ISLAND GAME -->
+  <script type="module" src="game/island.js"></script>
 
 </body>
 </html>
+```
