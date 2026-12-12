@@ -28,11 +28,21 @@ let authMode = "login";
 let allBottles = {};
 let selectedBottle = null;
 let stopBottleListener = null;
+let claimingBottle = false;
 
 const $ = (id) => document.getElementById(id);
 
+function findElement(...ids) {
+  for (const id of ids) {
+    const element = $(id);
+    if (element) return element;
+  }
+  return null;
+}
+
 function showToast(message) {
   const toast = $("toast");
+
   if (!toast) {
     console.log(message);
     return;
@@ -68,6 +78,7 @@ function showAuthModal(mode = "login") {
     if ($("modalSubtitle")) $("modalSubtitle").textContent = "Join the Worldly community";
     if ($("submitBtn")) $("submitBtn").textContent = "Create Account";
     if ($("nameLabel")) $("nameLabel").style.display = "block";
+
     if ($("nameInput")) {
       $("nameInput").style.display = "block";
       $("nameInput").required = true;
@@ -80,6 +91,7 @@ function showAuthModal(mode = "login") {
     if ($("modalSubtitle")) $("modalSubtitle").textContent = "Login to your Worldly account";
     if ($("submitBtn")) $("submitBtn").textContent = "Login";
     if ($("nameLabel")) $("nameLabel").style.display = "none";
+
     if ($("nameInput")) {
       $("nameInput").style.display = "none";
       $("nameInput").required = false;
@@ -124,7 +136,9 @@ $("authForm")?.addEventListener("submit", async (event) => {
       if (!name) throw new Error("Please enter your name.");
 
       const result = await createUserWithEmailAndPassword(
-        auth, email, password
+        auth,
+        email,
+        password
       );
 
       await updateProfile(result.user, { displayName: name });
@@ -179,25 +193,19 @@ async function logoutUser() {
 $("logoutBtn")?.addEventListener("click", logoutUser);
 $("signOutBtn")?.addEventListener("click", logoutUser);
 
-// Support both possible navigation button IDs.
-function findElement(...ids) {
-  for (const id of ids) {
-    const element = $(id);
-    if (element) return element;
-  }
-  return null;
-}
-
 findElement("loginBtn", "navLogin")?.addEventListener(
-  "click", () => showAuthModal("login")
+  "click",
+  () => showAuthModal("login")
 );
 
 findElement("signupBtn", "navSignup")?.addEventListener(
-  "click", () => showAuthModal("signup")
+  "click",
+  () => showAuthModal("signup")
 );
 
 $("heroJoin")?.addEventListener(
-  "click", () => showAuthModal("signup")
+  "click",
+  () => showAuthModal("signup")
 );
 
 $("enterIslandBtn")?.addEventListener("click", () => {
@@ -225,18 +233,20 @@ async function loadUserProfile() {
     );
 
     const profile = snapshot.exists() ? snapshot.val() : {};
-
     const name = profile.name || currentUser.displayName || "Worldly User";
 
     if ($("profileDisplayName")) $("profileDisplayName").textContent = name;
+
     if ($("profileDisplayCountry")) {
       $("profileDisplayCountry").textContent =
         profile.country || "Country not set";
     }
+
     if ($("profileDisplayBio")) {
       $("profileDisplayBio").textContent =
         profile.bio || "No bio added yet.";
     }
+
     if ($("profileDisplayInterests")) {
       $("profileDisplayInterests").textContent =
         profile.interests || "No interests added yet.";
@@ -248,12 +258,16 @@ async function loadUserProfile() {
     if ($("profileInterests")) {
       $("profileInterests").value = profile.interests || "";
     }
+
     if ($("profilePhotoURL")) {
       $("profilePhotoURL").value = profile.photoURL || "";
     }
 
     const photo = profile.photoURL || currentUser.photoURL;
-    if (photo && $("profilePhoto")) $("profilePhoto").src = photo;
+
+    if (photo && $("profilePhoto")) {
+      $("profilePhoto").src = photo;
+    }
   } catch (error) {
     console.error("Profile loading error:", error);
   }
@@ -315,8 +329,10 @@ $("profileForm")?.addEventListener("submit", async (event) => {
     showToast("Profile updated!");
   } catch (error) {
     console.error(error);
+
     if ($("profileMessage")) {
-      $("profileMessage").textContent = "Could not save: " + error.message;
+      $("profileMessage").textContent =
+        "Could not save: " + error.message;
     }
   }
 });
@@ -366,7 +382,10 @@ function openAvatarCreator() {
 
   avatarCreator?.classList.add("active");
 
-  if ($("avatarNameInput")) $("avatarNameInput").value = avatarSettings.name;
+  if ($("avatarNameInput")) {
+    $("avatarNameInput").value = avatarSettings.name;
+  }
+
   if ($("avatarSkin")) $("avatarSkin").value = avatarSettings.skin;
   if ($("avatarHair")) $("avatarHair").value = avatarSettings.hair;
   if ($("avatarOutfit")) $("avatarOutfit").value = avatarSettings.outfit;
@@ -381,7 +400,9 @@ $("closeAvatarCreator")?.addEventListener("click", () => {
 $("saveAvatarBtn")?.addEventListener("click", async () => {
   if (!currentUser) return showAuthModal("login");
 
-  avatarSettings.name = $("avatarNameInput")?.value.trim() || "Worldly User";
+  avatarSettings.name =
+    $("avatarNameInput")?.value.trim() || "Worldly User";
+
   avatarSettings.skin = $("avatarSkin")?.value || "medium";
   avatarSettings.hair = $("avatarHair")?.value || "black";
   avatarSettings.outfit = $("avatarOutfit")?.value || "purple";
@@ -410,9 +431,16 @@ $("saveAvatarBtn")?.addEventListener("click", async () => {
 
 // ==========================================
 // FIREBASE BOTTLE SYSTEM
+// Public metadata is stored separately
+// from private message content.
 // ==========================================
 
-// Listen for all bottles in the shared ocean.
+function updateBottleCount(count) {
+  if ($("bottleCount")) {
+    $("bottleCount").textContent = String(count);
+  }
+}
+
 function startBottleListener() {
   if (stopBottleListener) stopBottleListener();
 
@@ -433,7 +461,6 @@ function startBottleListener() {
 
       updateBottleCount(availableBottles.length);
 
-      // Send the shared bottle information to the island scene.
       window.dispatchEvent(new CustomEvent("worldly:bottles-update", {
         detail: availableBottles
       }));
@@ -445,12 +472,6 @@ function startBottleListener() {
       showToast("Could not load ocean bottles. Check Firebase rules.");
     }
   );
-}
-
-function updateBottleCount(count) {
-  if ($("bottleCount")) {
-    $("bottleCount").textContent = String(count);
-  }
 }
 
 // ==========================================
@@ -466,7 +487,9 @@ function renderBottleInbox(bottles) {
   if (!bottles.length) {
     const empty = document.createElement("p");
     empty.className = "empty-bottles";
-    empty.textContent = "The ocean is quiet. No new bottles have arrived yet.";
+    empty.textContent =
+      "The ocean is quiet. No new bottles have arrived yet.";
+
     container.appendChild(empty);
     return;
   }
@@ -479,12 +502,16 @@ function renderBottleInbox(bottles) {
     title.textContent = "A message in a bottle";
 
     const sender = document.createElement("p");
-    sender.textContent = `From: ${bottle.senderName || "A Worldly traveler"}`;
+    sender.textContent =
+      `From: ${bottle.senderName || "A Worldly traveler"}`;
 
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "Claim Bottle";
-    button.addEventListener("click", () => claimBottle(bottle.id));
+
+    button.addEventListener("click", () => {
+      claimBottle(bottle.id);
+    });
 
     card.append(title, sender, button);
     container.appendChild(card);
@@ -492,7 +519,8 @@ function renderBottleInbox(bottles) {
 }
 
 // ==========================================
-// CLAIM BOTTLE - ATOMIC TRANSACTION
+// CLAIM BOTTLE
+// ATOMIC FIREBASE TRANSACTION
 // ==========================================
 
 async function claimBottle(bottleId) {
@@ -500,6 +528,10 @@ async function claimBottle(bottleId) {
     showAuthModal("login");
     return;
   }
+
+  if (claimingBottle) return;
+
+  claimingBottle = true;
 
   const bottleRef = ref(database, `bottles/${bottleId}`);
 
@@ -509,12 +541,12 @@ async function claimBottle(bottleId) {
 
       if (bottle.status !== "available") return;
 
-      // Users cannot claim their own bottles.
       if (bottle.senderId === currentUser.uid) return;
 
       bottle.status = "claimed";
       bottle.claimedBy = currentUser.uid;
-      bottle.claimedByName = currentUser.displayName || "Worldly User";
+      bottle.claimedByName =
+        currentUser.displayName || "Worldly User";
       bottle.claimedAt = Date.now();
 
       return bottle;
@@ -525,18 +557,52 @@ async function claimBottle(bottleId) {
       return;
     }
 
+    const claimedData = result.snapshot.val();
+
+    // Read the private message only after successful claim.
+    const privateMessageRef = ref(
+      database,
+      `bottleMessages/${bottleId}`
+    );
+
+    const messageSnapshot = await get(privateMessageRef);
+
+    if (!messageSnapshot.exists()) {
+      throw new Error(
+        "The private message could not be found. Please check Firebase rules."
+      );
+    }
+
+    const privateData = messageSnapshot.val();
+
     selectedBottle = {
       id: bottleId,
-      ...result.snapshot.val()
+      ...claimedData,
+      message: privateData.message || ""
     };
 
     openFoundMessage(selectedBottle);
+
     showToast("You found a message!");
   } catch (error) {
     console.error("Bottle claim error:", error);
     showToast("Could not claim bottle: " + error.message);
+  } finally {
+    claimingBottle = false;
   }
 }
+
+// ==========================================
+// 3D BOTTLE CLICK EVENT
+// ==========================================
+
+window.addEventListener("worldly:bottle-selected", (event) => {
+  const bottleId = event.detail?.bottleId;
+
+  if (!bottleId) return;
+
+  claimBottle(bottleId);
+});
 
 // ==========================================
 // OPEN FOUND MESSAGE
@@ -591,7 +657,8 @@ $("bottleMessage")?.addEventListener("input", () => {
 });
 
 // ==========================================
-// THROW BOTTLE - SAVE TO FIREBASE
+// THROW BOTTLE
+// SAVE PUBLIC METADATA + PRIVATE MESSAGE
 // ==========================================
 
 $("throwBottleBtn")?.addEventListener("click", async () => {
@@ -604,14 +671,16 @@ $("throwBottleBtn")?.addEventListener("click", async () => {
 
   if (!message) {
     if ($("bottleStatus")) {
-      $("bottleStatus").textContent = "Please write a message first.";
+      $("bottleStatus").textContent =
+        "Please write a message first.";
     }
     return;
   }
 
   if (message.length > 250) {
     if ($("bottleStatus")) {
-      $("bottleStatus").textContent = "Message must be under 250 characters.";
+      $("bottleStatus").textContent =
+        "Message must be under 250 characters.";
     }
     return;
   }
@@ -622,38 +691,54 @@ $("throwBottleBtn")?.addEventListener("click", async () => {
   button.disabled = true;
 
   if ($("bottleStatus")) {
-    $("bottleStatus").textContent = "Sending your bottle into the ocean...";
+    $("bottleStatus").textContent =
+      "Sending your bottle into the ocean...";
   }
 
   try {
     const newBottleRef = push(ref(database, "bottles"));
+    const bottleId = newBottleRef.key;
 
-    const bottleData = {
-      message,
+    if (!bottleId) {
+      throw new Error("Could not create a bottle ID.");
+    }
+
+    const senderName =
+      currentUser.displayName || "Worldly User";
+
+    const publicMetadata = {
       senderId: currentUser.uid,
-      senderName: currentUser.displayName || "Worldly User",
-      createdAt: serverTimestamp(),
+      senderName,
+      createdAt: Date.now(),
       status: "available",
       claimedBy: null,
       claimedByName: null,
       claimedAt: null
     };
 
-    await set(newBottleRef, bottleData);
+    const updates = {};
 
-    // Trigger the local 3D throwing animation.
+    updates[`bottles/${bottleId}`] = publicMetadata;
+
+    updates[`bottleMessages/${bottleId}`] = {
+      message
+    };
+
+    await update(ref(database), updates);
+
     window.dispatchEvent(new CustomEvent("worldly:throw-bottle", {
       detail: {
         message,
         senderId: currentUser.uid,
-        senderName: currentUser.displayName || "Worldly User"
+        senderName
       }
     }));
 
     $("bottleMessage").value = "";
 
     if ($("bottlePaper")) {
-      $("bottlePaper").textContent = "Your message will appear here...";
+      $("bottlePaper").textContent =
+        "Your message will appear here...";
     }
 
     if ($("messageCharCount")) {
@@ -661,14 +746,18 @@ $("throwBottleBtn")?.addEventListener("click", async () => {
     }
 
     if ($("bottleStatus")) {
-      $("bottleStatus").textContent = "Your bottle is travelling across the ocean!";
+      $("bottleStatus").textContent =
+        "Your bottle is travelling across the ocean!";
     }
 
     showToast("Your bottle has been sent!");
 
     setTimeout(() => {
       bottleComposer?.classList.remove("active");
-      if ($("bottleStatus")) $("bottleStatus").textContent = "";
+
+      if ($("bottleStatus")) {
+        $("bottleStatus").textContent = "";
+      }
     }, 1500);
 
   } catch (error) {
@@ -694,8 +783,11 @@ onAuthStateChanged(auth, async (user) => {
 
   const loggedIn = !!user;
 
-  findElement("loginBtn", "navLogin")?.classList.toggle("hidden", loggedIn);
-  findElement("signupBtn", "navSignup")?.classList.toggle("hidden", loggedIn);
+  findElement("loginBtn", "navLogin")
+    ?.classList.toggle("hidden", loggedIn);
+
+  findElement("signupBtn", "navSignup")
+    ?.classList.toggle("hidden", loggedIn);
 
   $("logoutBtn")?.classList.toggle("hidden", !loggedIn);
   $("signOutBtn")?.classList.toggle("hidden", !loggedIn);
@@ -703,11 +795,13 @@ onAuthStateChanged(auth, async (user) => {
 
   if (loggedIn) {
     if ($("welcomeUser")) {
-      $("welcomeUser").textContent = user.displayName || "Worldly User";
+      $("welcomeUser").textContent =
+        user.displayName || "Worldly User";
     }
 
     await loadUserProfile();
     await loadSavedAvatar();
+
     startBottleListener();
   } else {
     if (stopBottleListener) {
@@ -716,6 +810,8 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     allBottles = {};
+    selectedBottle = null;
+
     updateBottleCount(0);
     renderBottleInbox([]);
 
@@ -742,4 +838,4 @@ document.querySelectorAll("[data-scroll]").forEach((button) => {
 // WORLDLY READY
 // ==========================================
 
-console.log("Worldly Firebase Bottle System Initialized!");
+console.log("Worldly Secure Bottle System Initialized!");
