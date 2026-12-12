@@ -66,12 +66,14 @@ if (canvas) {
     "#39765b",
     2
   );
+
   scene.add(hemisphereLight);
 
   const ambientLight = new THREE.AmbientLight("#ffffff", 0.5);
   scene.add(ambientLight);
 
   const sunLight = new THREE.DirectionalLight("#fff1d0", 3);
+
   sunLight.position.set(8, 15, 10);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(2048, 2048);
@@ -81,13 +83,16 @@ if (canvas) {
   sunLight.shadow.camera.bottom = -12;
   sunLight.shadow.bias = -0.0002;
   sunLight.shadow.normalBias = 0.025;
+
   scene.add(sunLight);
 
   // ==========================================
   // OCEAN
   // ==========================================
 
-  const oceanGeometry = new THREE.PlaneGeometry(120, 120, 100, 100);
+  const oceanGeometry = new THREE.PlaneGeometry(
+    120, 120, 100, 100
+  );
 
   const oceanMaterial = new THREE.MeshPhysicalMaterial({
     color: "#087fae",
@@ -98,14 +103,21 @@ if (canvas) {
     side: THREE.DoubleSide
   });
 
-  const ocean = new THREE.Mesh(oceanGeometry, oceanMaterial);
+  const ocean = new THREE.Mesh(
+    oceanGeometry,
+    oceanMaterial
+  );
+
   ocean.rotation.x = -Math.PI / 2;
   ocean.position.y = -0.18;
   ocean.receiveShadow = true;
+
   scene.add(ocean);
 
   const oceanPositions = oceanGeometry.attributes.position;
-  const originalOceanPositions = Float32Array.from(oceanPositions.array);
+  const originalOceanPositions = Float32Array.from(
+    oceanPositions.array
+  );
 
   // ==========================================
   // ISLAND BASE
@@ -124,6 +136,7 @@ if (canvas) {
   islandBase.position.y = 0.15;
   islandBase.castShadow = true;
   islandBase.receiveShadow = true;
+
   scene.add(islandBase);
 
   // ==========================================
@@ -140,6 +153,7 @@ if (canvas) {
 
   beach.position.y = 0.64;
   beach.receiveShadow = true;
+
   scene.add(beach);
 
   // ==========================================
@@ -157,6 +171,7 @@ if (canvas) {
   grass.position.y = 0.82;
   grass.castShadow = true;
   grass.receiveShadow = true;
+
   scene.add(grass);
 
   const grassMaterial = new THREE.MeshStandardMaterial({
@@ -165,11 +180,16 @@ if (canvas) {
   });
 
   for (let i = 0; i < 35; i++) {
+
     const angle = Math.random() * Math.PI * 2;
     const radius = 1.7 + Math.random() * 1.05;
 
     const blade = new THREE.Mesh(
-      new THREE.ConeGeometry(0.035, 0.2 + Math.random() * 0.12, 5),
+      new THREE.ConeGeometry(
+        0.035,
+        0.2 + Math.random() * 0.12,
+        5
+      ),
       grassMaterial
     );
 
@@ -181,6 +201,7 @@ if (canvas) {
 
     blade.rotation.z = (Math.random() - 0.5) * 0.5;
     blade.castShadow = true;
+
     scene.add(blade);
   }
 
@@ -189,6 +210,7 @@ if (canvas) {
   // ==========================================
 
   function createPalmTree(x, z, scale = 1) {
+
     const palm = new THREE.Group();
 
     const trunkMaterial = new THREE.MeshStandardMaterial({
@@ -210,11 +232,18 @@ if (canvas) {
     trunk.position.y = 1.55;
     trunk.rotation.z = -0.1;
     trunk.castShadow = true;
+
     palm.add(trunk);
 
     for (let i = 0; i < 7; i++) {
+
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.14 + i * 0.005, 0.018, 5, 16),
+        new THREE.TorusGeometry(
+          0.14 + i * 0.005,
+          0.018,
+          5,
+          16
+        ),
         new THREE.MeshStandardMaterial({
           color: "#bd8956",
           roughness: 1
@@ -223,6 +252,7 @@ if (canvas) {
 
       ring.position.y = 0.7 + i * 0.32;
       ring.rotation.x = Math.PI / 2;
+
       palm.add(ring);
     }
 
@@ -230,6 +260,7 @@ if (canvas) {
     crown.position.y = 2.8;
 
     for (let i = 0; i < 9; i++) {
+
       const leafGroup = new THREE.Group();
 
       const leaf = new THREE.Mesh(
@@ -243,19 +274,26 @@ if (canvas) {
       leaf.castShadow = true;
 
       leafGroup.rotation.y = (Math.PI * 2 * i) / 9;
+
       leafGroup.add(leaf);
       crown.add(leafGroup);
     }
 
     palm.add(crown);
+
     palm.position.set(x, 0.92, z);
     palm.scale.setScalar(scale);
+
     scene.add(palm);
 
-    return { group: palm, crown };
+    return {
+      group: palm,
+      crown
+    };
   }
 
   // Exactly two palm trees.
+
   const palm1 = createPalmTree(-1.85, -0.85, 1);
   const palm2 = createPalmTree(1.85, -0.85, 0.92);
 
@@ -275,10 +313,7 @@ if (canvas) {
   // BOTTLE COLLECTIONS
   // ==========================================
 
-  // Firebase bottles are stored by their database ID.
   const firebaseBottles = new Map();
-
-  // Bottles thrown by the current player.
   const localBottles = [];
 
   // ==========================================
@@ -286,6 +321,7 @@ if (canvas) {
   // ==========================================
 
   function getOceanBottlePosition(index) {
+
     const angle = index * 2.399963 + Math.random() * 0.35;
     const distance = 4.5 + Math.random() * 3.0;
 
@@ -301,6 +337,7 @@ if (canvas) {
   // ==========================================
 
   function createFirebaseBottle(data, index) {
+
     const bottle = createBottle(
       scene,
       data.message || "A message from another traveler!"
@@ -308,13 +345,19 @@ if (canvas) {
 
     const position = getOceanBottlePosition(index);
 
-    bottle.position.set(position.x, position.y, position.z);
+    bottle.position.set(
+      position.x,
+      position.y,
+      position.z
+    );
+
     bottle.rotation.z = Math.PI / 2;
 
     bottle.userData.startY = position.y;
     bottle.userData.floating = true;
     bottle.userData.firebaseId = data.id;
-    bottle.userData.senderName = data.senderName || "Worldly Traveler";
+    bottle.userData.senderName =
+      data.senderName || "Worldly Traveler";
 
     return bottle;
   }
@@ -324,25 +367,34 @@ if (canvas) {
   // ==========================================
 
   window.addEventListener("worldly:bottles-update", (event) => {
-    const bottles = Array.isArray(event.detail) ? event.detail : [];
+
+    const bottles = Array.isArray(event.detail)
+      ? event.detail
+      : [];
 
     const incomingIds = new Set(
       bottles.map((bottle) => bottle.id)
     );
 
-    // Remove bottles that are no longer available.
+    // Remove unavailable bottles.
+
     for (const [id, bottleObject] of firebaseBottles.entries()) {
+
       if (!incomingIds.has(id)) {
+
         removeBottle(scene, bottleObject);
         firebaseBottles.delete(id);
       }
     }
 
-    // Add new bottles without duplicating existing ones.
+    // Add new bottles.
+
     bottles.forEach((data, index) => {
+
       if (!data.id || firebaseBottles.has(data.id)) return;
 
       const bottleObject = createFirebaseBottle(data, index);
+
       firebaseBottles.set(data.id, bottleObject);
     });
 
@@ -354,11 +406,105 @@ if (canvas) {
   });
 
   // ==========================================
+  // 3D BOTTLE CLICK SYSTEM
+  // ==========================================
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+
+  function findBottleObject(object) {
+
+    let current = object;
+
+    while (current && current !== scene) {
+
+      if (current.userData?.firebaseId) {
+        return current;
+      }
+
+      current = current.parent;
+    }
+
+    return null;
+  }
+
+  function getBottleAtPointer(event) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) return null;
+
+    pointer.x =
+      ((event.clientX - rect.left) / rect.width) * 2 - 1;
+
+    pointer.y =
+      -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(pointer, camera);
+
+    const bottleObjects = [];
+
+    firebaseBottles.forEach((bottle) => {
+      bottleObjects.push(bottle);
+    });
+
+    const intersections = raycaster.intersectObjects(
+      bottleObjects,
+      true
+    );
+
+    if (!intersections.length) return null;
+
+    return findBottleObject(intersections[0].object);
+  }
+
+  // Mouse hover.
+
+  canvas.addEventListener("pointermove", (event) => {
+
+    const bottle = getBottleAtPointer(event);
+
+    canvas.style.cursor = bottle ? "pointer" : "grab";
+  });
+
+  canvas.addEventListener("pointerleave", () => {
+
+    canvas.style.cursor = "grab";
+  });
+
+  // Bottle click.
+
+  canvas.addEventListener("click", (event) => {
+
+    const bottle = getBottleAtPointer(event);
+
+    if (!bottle) return;
+
+    const bottleId = bottle.userData.firebaseId;
+
+    if (!bottleId) return;
+
+    console.log("Worldly Bottle Selected:", bottleId);
+
+    window.dispatchEvent(
+      new CustomEvent("worldly:bottle-selected", {
+        detail: {
+          bottleId,
+          senderName:
+            bottle.userData.senderName || "Worldly Traveler"
+        }
+      })
+    );
+  });
+
+  // ==========================================
   // AVATAR CUSTOMIZATION
   // ==========================================
 
   window.addEventListener("worldly:avatar-update", (event) => {
+
     const settings = event.detail;
+
     if (!settings) return;
 
     updateAvatarAppearance(avatar, settings);
@@ -377,7 +523,9 @@ if (canvas) {
   // ==========================================
 
   window.addEventListener("worldly:throw-bottle", async (event) => {
+
     const data = event.detail;
+
     if (!data || !data.message) return;
 
     const bottle = createBottle(scene, data.message);
@@ -395,6 +543,7 @@ if (canvas) {
     };
 
     try {
+
       await throwBottleAnimation(bottle, target, 1500);
 
       bottle.userData.startY = 0.05;
@@ -403,7 +552,9 @@ if (canvas) {
       localBottles.push(bottle);
 
       console.log("Worldly Bottle Launched!");
+
     } catch (error) {
+
       console.error("Bottle animation failed:", error);
       removeBottle(scene, bottle);
     }
@@ -414,17 +565,25 @@ if (canvas) {
   // ==========================================
 
   function animateOcean(time) {
+
     for (let i = 0; i < oceanPositions.count; i++) {
+
       const x = originalOceanPositions[i * 3];
       const z = originalOceanPositions[i * 3 + 2];
 
-      const wave1 = Math.sin(x * 0.45 + time * 1.3) * 0.045;
-      const wave2 = Math.cos(z * 0.5 + time * 1.1) * 0.035;
-      const wave3 = Math.sin((x + z) * 0.3 + time) * 0.018;
+      const wave1 =
+        Math.sin(x * 0.45 + time * 1.3) * 0.045;
+
+      const wave2 =
+        Math.cos(z * 0.5 + time * 1.1) * 0.035;
+
+      const wave3 =
+        Math.sin((x + z) * 0.3 + time) * 0.018;
 
       oceanPositions.setY(
         i,
-        originalOceanPositions[i * 3 + 1] + wave1 + wave2 + wave3
+        originalOceanPositions[i * 3 + 1] +
+        wave1 + wave2 + wave3
       );
     }
 
@@ -437,6 +596,7 @@ if (canvas) {
   // ==========================================
 
   function resizeGame() {
+
     const width = Math.max(canvas.clientWidth, 1);
     const height = Math.max(canvas.clientHeight, 1);
 
@@ -447,6 +607,7 @@ if (canvas) {
   }
 
   window.addEventListener("resize", resizeGame);
+
   resizeGame();
 
   // ==========================================
@@ -456,6 +617,7 @@ if (canvas) {
   const clock = new THREE.Clock();
 
   function gameLoop() {
+
     requestAnimationFrame(gameLoop);
 
     const time = clock.getElapsedTime();
@@ -463,18 +625,25 @@ if (canvas) {
     animateOcean(time);
     animateAvatar(avatar, false, time);
 
-    palm1.crown.rotation.z = Math.sin(time * 1.2) * 0.035;
-    palm2.crown.rotation.z = Math.sin(time * 1.2 + 1) * 0.035;
+    palm1.crown.rotation.z =
+      Math.sin(time * 1.2) * 0.035;
 
-    // Animate Firebase bottles.
+    palm2.crown.rotation.z =
+      Math.sin(time * 1.2 + 1) * 0.035;
+
+    // Firebase bottles.
+
     firebaseBottles.forEach((bottle) => {
+
       if (bottle.userData.floating) {
         animateFloatingBottle(bottle, time);
       }
     });
 
-    // Animate locally thrown bottles.
+    // Local bottles.
+
     localBottles.forEach((bottle) => {
+
       if (bottle.userData.floating) {
         animateFloatingBottle(bottle, time);
       }
@@ -496,5 +665,6 @@ if (canvas) {
   console.log("Worldly Premium Island Loaded Successfully!");
 
 } else {
+
   console.error("Worldly Island Canvas Not Found!");
 }
