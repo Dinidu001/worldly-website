@@ -10,8 +10,7 @@ import {
   updateProfile
 } from "./firebase.js";
 
-// WORLDLY ERROR CHECKING
-console.log("APP JS STARTED");
+console.log("WORLDLY APP STARTED");
 
 window.addEventListener("error", (event) => {
   console.error("WORLDLY ERROR:", event.message);
@@ -30,95 +29,61 @@ const modal = $("authModal");
 const form = $("authForm");
 const message = $("authMessage");
 
-// CHECK HTML ELEMENTS
-function checkElement(id) {
-  const element = $(id);
-
-  if (!element) {
-    console.error("Missing HTML element:", id);
-  }
-
-  return element;
-}
-
-// OPEN LOGIN / SIGNUP WINDOW
+// OPEN LOGIN / SIGNUP
 function showModal(type = "login") {
-  if (!modal) {
-    console.error("Auth modal not found!");
-    return;
-  }
+  if (!modal) return;
 
   modal.classList.remove("hidden");
-
   setMode(type);
 
-  if (message) {
-    message.textContent = "";
-  }
+  if (message) message.textContent = "";
 }
 
 // CLOSE MODAL
 function closeModal() {
-  if (modal) {
-    modal.classList.add("hidden");
-  }
+  modal?.classList.add("hidden");
 }
 
-// CHANGE LOGIN / SIGNUP MODE
+// LOGIN / SIGNUP MODE
 function setMode(type) {
   mode = type;
 
   const signup = mode === "signup";
 
-  const loginTab = checkElement("loginTab");
-  const signupTab = checkElement("signupTab");
-  const nameLabel = checkElement("nameLabel");
-  const nameInput = checkElement("nameInput");
-  const modalTitle = checkElement("modalTitle");
-  const modalSubtitle = checkElement("modalSubtitle");
-  const submitBtn = checkElement("submitBtn");
+  $("loginTab")?.classList.toggle("active", !signup);
+  $("signupTab")?.classList.toggle("active", signup);
 
-  if (loginTab) {
-    loginTab.classList.toggle("active", !signup);
-  }
+  $("nameLabel")?.classList.toggle("hidden", !signup);
 
-  if (signupTab) {
-    signupTab.classList.toggle("active", signup);
-  }
-
-  if (nameLabel) {
-    nameLabel.classList.toggle("hidden", !signup);
-  }
+  const nameInput = $("nameInput");
 
   if (nameInput) {
     nameInput.classList.toggle("hidden", !signup);
     nameInput.required = signup;
   }
 
-  if (modalTitle) {
-    modalTitle.textContent = signup
+  if ($("modalTitle")) {
+    $("modalTitle").textContent = signup
       ? "Create your account"
       : "Welcome back";
   }
 
-  if (modalSubtitle) {
-    modalSubtitle.textContent = signup
+  if ($("modalSubtitle")) {
+    $("modalSubtitle").textContent = signup
       ? "Start making friends around the world."
       : "Your global friendships are waiting.";
   }
 
-  if (submitBtn) {
-    submitBtn.textContent = signup
+  if ($("submitBtn")) {
+    $("submitBtn").textContent = signup
       ? "Create account"
       : "Log in";
   }
 
-  if (message) {
-    message.textContent = "";
-  }
+  if (message) message.textContent = "";
 }
 
-// SHOW NOTIFICATION
+// TOAST NOTIFICATION
 function showToast(text) {
   const toast = $("toast");
 
@@ -136,231 +101,171 @@ function showToast(text) {
 }
 
 // NAVIGATION BUTTONS
-if ($("navLogin")) {
-  $("navLogin").onclick = () => {
-    showModal("login");
-  };
-}
+$("navLogin").onclick = () => showModal("login");
+$("navSignup").onclick = () => showModal("signup");
+$("heroJoin").onclick = () => showModal("signup");
+$("bottomJoin").onclick = () => showModal("signup");
 
-if ($("navSignup")) {
-  $("navSignup").onclick = () => {
-    showModal("signup");
-  };
-}
+// LOGIN / SIGNUP TABS
+$("loginTab").onclick = () => setMode("login");
+$("signupTab").onclick = () => setMode("signup");
 
-if ($("heroJoin")) {
-  $("heroJoin").onclick = () => {
-    showModal("signup");
-  };
-}
-
-if ($("bottomJoin")) {
-  $("bottomJoin").onclick = () => {
-    showModal("signup");
-  };
-}
-
-// LOGIN AND SIGNUP TABS
-if ($("loginTab")) {
-  $("loginTab").onclick = () => {
-    setMode("login");
-  };
-}
-
-if ($("signupTab")) {
-  $("signupTab").onclick = () => {
-    setMode("signup");
-  };
-}
-
-// CLOSE BUTTONS
-if ($("modalClose")) {
-  $("modalClose").onclick = closeModal;
-}
-
-if ($("modalBackdrop")) {
-  $("modalBackdrop").onclick = closeModal;
-}
+// CLOSE MODAL
+$("modalClose").onclick = closeModal;
+$("modalBackdrop").onclick = closeModal;
 
 // THEME BUTTON
-if ($("themeBtn")) {
-  $("themeBtn").onclick = () => {
-    document.body.classList.toggle("light");
+$("themeBtn").onclick = () => {
+  document.body.classList.toggle("light");
 
-    const light = document.body.classList.contains("light");
+  const light = document.body.classList.contains("light");
 
-    $("themeBtn").textContent = light ? "☾" : "☀";
+  $("themeBtn").textContent = light ? "☾" : "☀";
 
-    localStorage.setItem(
-      "worldly-theme",
-      light ? "light" : "dark"
-    );
-  };
-}
+  localStorage.setItem(
+    "worldly-theme",
+    light ? "light" : "dark"
+  );
+};
 
 // LOAD SAVED THEME
 if (localStorage.getItem("worldly-theme") === "light") {
   document.body.classList.add("light");
+  $("themeBtn").textContent = "☾";
+}
 
-  if ($("themeBtn")) {
-    $("themeBtn").textContent = "☾";
+// EMAIL SIGNUP / LOGIN
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = $("emailInput").value.trim();
+  const password = $("passwordInput").value;
+  const name = $("nameInput").value.trim();
+
+  if (!email || !password) {
+    message.textContent = "Please enter your email and password.";
+    return;
   }
-}
 
-// EMAIL LOGIN AND SIGNUP
-if (form) {
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  if (mode === "signup" && !name) {
+    message.textContent = "Please enter your name.";
+    return;
+  }
 
-    const email = $("emailInput")?.value.trim();
-    const password = $("passwordInput")?.value;
-    const name = $("nameInput")?.value.trim();
+  const submitBtn = $("submitBtn");
 
-    if (!email || !password) {
-      if (message) {
-        message.textContent =
-          "Please enter your email and password.";
-      }
+  submitBtn.disabled = true;
+  message.textContent = "Please wait...";
 
-      return;
+  try {
+    if (mode === "signup") {
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      await updateProfile(result.user, {
+        displayName: name
+      });
+
+      showToast("Welcome to Worldly, " + name + "!");
+
+    } else {
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      showToast("Successfully logged in!");
     }
 
-    if (mode === "signup" && !name) {
-      if (message) {
-        message.textContent = "Please enter your name.";
-      }
+    closeModal();
+    form.reset();
 
-      return;
-    }
+  } catch (error) {
+    console.error("Authentication error:", error);
 
-    const submitBtn = $("submitBtn");
+    message.textContent = friendlyError(error.code);
 
-    if (message) {
-      message.textContent = "Please wait...";
-    }
-
-    if (submitBtn) {
-      submitBtn.disabled = true;
-    }
-
-    try {
-      if (mode === "signup") {
-        const result = await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        await updateProfile(result.user, {
-          displayName: name
-        });
-
-        showToast("Welcome to Worldly, " + name + "!");
-
-      } else {
-        await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        showToast("Successfully logged in!");
-      }
-
-      closeModal();
-      form.reset();
-
-    } catch (error) {
-      console.error("Authentication error:", error);
-
-      if (message) {
-        message.textContent = friendlyError(error.code);
-      }
-
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-      }
-    }
-  });
-
-} else {
-  console.error("Auth form not found in index.html!");
-}
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
 
 // GOOGLE LOGIN
-if ($("googleBtn")) {
-  $("googleBtn").onclick = async () => {
-    if (message) {
-      message.textContent = "Connecting to Google...";
-    }
+$("googleBtn").onclick = async () => {
+  message.textContent = "Connecting to Google...";
 
-    try {
-      await signInWithPopup(auth, googleProvider);
+  try {
+    await signInWithPopup(auth, googleProvider);
 
-      closeModal();
+    closeModal();
+    showToast("Google login successful!");
 
-      showToast("Google login successful!");
+  } catch (error) {
+    console.error("Google login error:", error);
 
-    } catch (error) {
-      console.error("Google login error:", error);
+    message.textContent = friendlyError(error.code);
+  }
+};
 
-      if (message) {
-        message.textContent = friendlyError(error.code);
-      }
-    }
-  };
-}
+// SHOW USER NAME
+function updateUserInterface(user) {
+  const userNameDisplay = $("userNameDisplay");
 
-// AUTHENTICATION STATE
-onAuthStateChanged(auth, (user) => {
   if (user) {
-    if ($("navLogin")) {
-      $("navLogin").textContent = "My account";
+    const displayName =
+      user.displayName || user.email || "Worldly User";
 
-      $("navLogin").onclick = () => {
-        const leave = confirm(
-          "Logged in as " +
-          (user.displayName || user.email) +
-          ". Do you want to log out?"
-        );
-
-        if (leave) {
-          signOut(auth);
-        }
-      };
+    // SHOW USER NAME
+    if (userNameDisplay) {
+      userNameDisplay.textContent = "👤 " + displayName;
+      userNameDisplay.classList.remove("hidden");
     }
 
-    if ($("navSignup")) {
-      $("navSignup").textContent = "Log out";
+    // MY ACCOUNT BUTTON
+    $("navLogin").textContent = "My account";
 
-      $("navSignup").onclick = async () => {
-        try {
-          await signOut(auth);
-          showToast("You have logged out!");
-        } catch (error) {
-          console.error(error);
-        }
-      };
-    }
+    $("navLogin").onclick = () => {
+      alert("Welcome to Worldly, " + displayName + "!");
+    };
+
+    // LOGOUT BUTTON
+    $("navSignup").textContent = "Log out";
+
+    $("navSignup").onclick = async () => {
+      try {
+        await signOut(auth);
+        showToast("You have logged out!");
+
+      } catch (error) {
+        console.error("Logout error:", error);
+        showToast("Logout failed. Please try again.");
+      }
+    };
 
   } else {
-    if ($("navLogin")) {
-      $("navLogin").textContent = "Log in";
-
-      $("navLogin").onclick = () => {
-        showModal("login");
-      };
+    // HIDE USER NAME
+    if (userNameDisplay) {
+      userNameDisplay.textContent = "";
+      userNameDisplay.classList.add("hidden");
     }
 
-    if ($("navSignup")) {
-      $("navSignup").textContent = "Join Worldly ↗";
+    // RESTORE LOGIN BUTTON
+    $("navLogin").textContent = "Log in";
+    $("navLogin").onclick = () => showModal("login");
 
-      $("navSignup").onclick = () => {
-        showModal("signup");
-      };
-    }
+    // RESTORE SIGNUP BUTTON
+    $("navSignup").textContent = "Join Worldly ↗";
+    $("navSignup").onclick = () => showModal("signup");
   }
+}
+
+// FIREBASE LOGIN STATUS
+onAuthStateChanged(auth, (user) => {
+  updateUserInterface(user);
 });
 
 // FRIENDLY FIREBASE ERRORS
@@ -392,4 +297,4 @@ function friendlyError(code) {
     "Something went wrong. Please check your internet connection.";
 }
 
-console.log("Worldly app is ready!");
+console.log("WORLDY APP READY");
