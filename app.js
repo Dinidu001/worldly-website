@@ -292,7 +292,8 @@ async function loadProfile(user) {
 
 // DISPLAY PROFILE
 function displayProfile(profile) {
-  $("profileDisplayName").textContent = profile.name || "Your Name";
+  $("profileDisplayName").textContent =
+    profile.name || "Your Name";
 
   $("profileDisplayCountry").textContent =
     profile.country || "Add your country";
@@ -390,7 +391,8 @@ $("profileForm").addEventListener("submit", async (event) => {
     console.error("Profile save error:", error);
 
     if (profileMessage) {
-      profileMessage.textContent = "Could not save profile. Please try again.";
+      profileMessage.textContent =
+        "Could not save profile. Please try again.";
     }
 
     showToast("Profile save failed.");
@@ -420,6 +422,20 @@ function openMyProfile() {
     showToast("Could not load your profile.");
   });
 }
+
+// HIDE PROFILE WHEN VISITING OTHER SECTIONS
+function hideMyProfile() {
+  $("profileSection").classList.add("hidden");
+}
+
+// DISCOVER, ABOUT AND HOME NAVIGATION
+document.querySelectorAll(
+  'a[href="#discover"], a[href="#about"], a.brand[href="#"]'
+).forEach((link) => {
+  link.addEventListener("click", () => {
+    hideMyProfile();
+  });
+});
 
 // USER INTERFACE
 function updateUserInterface(user) {
