@@ -3,12 +3,14 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 import {
   createAvatar,
-  animateAvatar
+  animateAvatar,
+  updateAvatarAppearance
 } from "./avatar.js";
 
 import {
   createBottle,
-  animateFloatingBottle
+  animateFloatingBottle,
+  throwBottleAnimation
 } from "./bottle.js";
 
 // ==================================
@@ -20,9 +22,18 @@ const loading = document.getElementById("gameLoading");
 
 if (canvas) {
 
+  // ==================================
+  // SCENE
+  // ==================================
+
   const scene = new THREE.Scene();
+
   scene.background = new THREE.Color("#55b9e8");
   scene.fog = new THREE.Fog("#55b9e8", 20, 65);
+
+  // ==================================
+  // CAMERA
+  // ==================================
 
   const camera = new THREE.PerspectiveCamera(
     45,
@@ -33,6 +44,10 @@ if (canvas) {
 
   camera.position.set(0, 8, 13);
   camera.lookAt(0, 0, 0);
+
+  // ==================================
+  // RENDERER
+  // ==================================
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -94,7 +109,6 @@ if (canvas) {
 
   ocean.rotation.x = -Math.PI / 2;
   ocean.position.y = -0.15;
-
   ocean.receiveShadow = true;
 
   scene.add(ocean);
@@ -153,7 +167,7 @@ if (canvas) {
   scene.add(grass);
 
   // ==================================
-  // TWO PALM TREES ONLY
+  // PALM TREE CREATION
   // ==================================
 
   function createPalmTree(x, z, scale = 1) {
@@ -185,12 +199,12 @@ if (canvas) {
 
     trunk.position.y = 1.55;
     trunk.rotation.z = -0.08;
-
     trunk.castShadow = true;
 
     palm.add(trunk);
 
     const crown = new THREE.Group();
+
     crown.position.y = 2.65;
 
     for (let i = 0; i < 7; i++) {
@@ -209,10 +223,10 @@ if (canvas) {
       leaf.rotation.y = (Math.PI * 2 * i) / 7;
 
       leaf.scale.set(1, 1, 0.55);
-
       leaf.castShadow = true;
 
       const pivot = new THREE.Group();
+
       pivot.rotation.y = (Math.PI * 2 * i) / 7;
       pivot.add(leaf);
 
@@ -228,6 +242,10 @@ if (canvas) {
 
     return palm;
   }
+
+  // ==================================
+  // TWO PALM TREES
+  // ==================================
 
   const palm1 = createPalmTree(-1.9, -0.9, 1);
   const palm2 = createPalmTree(1.9, -0.9, 0.9);
@@ -245,7 +263,7 @@ if (canvas) {
   avatar.position.set(0, 0.82, 0.5);
 
   // ==================================
-  // BOTTLES
+  // FLOATING BOTTLES
   // ==================================
 
   const floatingBottles = [];
@@ -258,7 +276,6 @@ if (canvas) {
     );
 
     bottle.position.set(x, 0.05, z);
-
     bottle.rotation.z = Math.PI / 2;
 
     bottle.userData.startY = 0.05;
@@ -267,8 +284,83 @@ if (canvas) {
     floatingBottles.push(bottle);
   }
 
+  // Temporary demonstration bottles
   addDemoBottle(-4.2, 1.5);
   addDemoBottle(4.1, -1.5);
+
+  // ==================================
+  // AVATAR CUSTOMIZATION EVENTS
+  // ==================================
+
+  window.addEventListener(
+    "worldly:avatar-update",
+    (event) => {
+
+      const settings = event.detail;
+
+      if (!settings) return;
+
+      updateAvatarAppearance(avatar, settings);
+
+      const nameTag =
+        document.getElementById("avatarName");
+
+      if (nameTag) {
+        nameTag.textContent =
+          settings.name || "Worldly User";
+      }
+
+      console.log("Avatar appearance updated!");
+    }
+  );
+
+  // ==================================
+  // THROW MESSAGE BOTTLE EVENT
+  // ==================================
+
+  window.addEventListener(
+    "worldly:throw-bottle",
+    async (event) => {
+
+      const data = event.detail;
+
+      if (!data || !data.message) return;
+
+      const bottle = createBottle(
+        scene,
+        data.message
+      );
+
+      // Start bottle near the player
+      bottle.position.copy(avatar.position);
+      bottle.position.y += 1.5;
+
+      // Choose a position outside the island
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 4.2;
+
+      const target = {
+        x: Math.cos(angle) * distance,
+        y: 0.05,
+        z: Math.sin(angle) * distance
+      };
+
+      // Animate the bottle into the ocean
+      await throwBottleAnimation(
+        bottle,
+        target,
+        1500
+      );
+
+      // Start floating animation after the throw
+      bottle.userData.startY = 0.05;
+      bottle.userData.floating = true;
+
+      floatingBottles.push(bottle);
+
+      console.log("Message bottle launched!");
+    }
+  );
 
   // ==================================
   // OCEAN ANIMATION
@@ -290,10 +382,8 @@ if (canvas) {
       oceanPositions.setY(
         i,
         originalOceanPositions[i * 3 + 1] +
-        Math.sin(x * 0.7 + time * 1.5) *
-        0.025 +
-        Math.cos(z * 0.6 + time) *
-        0.025
+        Math.sin(x * 0.7 + time * 1.5) * 0.025 +
+        Math.cos(z * 0.6 + time) * 0.025
       );
     }
 
@@ -302,7 +392,7 @@ if (canvas) {
   }
 
   // ==================================
-  // RESPONSIVE SIZE
+  // RESPONSIVE GAME SIZE
   // ==================================
 
   function resizeGame() {
@@ -334,9 +424,11 @@ if (canvas) {
 
     animateAvatar(avatar, false, time);
 
+    // Gentle palm tree movement
     palm1.rotation.z = Math.sin(time) * 0.015;
     palm2.rotation.z = Math.sin(time + 1) * 0.015;
 
+    // Floating bottle movement
     floatingBottles.forEach((bottle) => {
       animateFloatingBottle(bottle, time);
     });
@@ -354,6 +446,10 @@ if (canvas) {
     loading.classList.add("hidden");
   }
 
-  console.log("Worldly Island Game Loaded!");
+  console.log("Worldly Island Game Loaded Successfully!");
+
+} else {
+
+  console.error("Island canvas element was not found.");
 
 }
