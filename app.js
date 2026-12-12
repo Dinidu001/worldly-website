@@ -12,53 +12,90 @@ const avatarSettings = {
   outfit: "purple"
 };
 
+function getElement(id) {
+  return document.getElementById(id);
+}
+
 function openAvatarCreator() {
   if (!currentUser) {
     showAuthModal("login");
     return;
   }
 
-  avatarCreator?.classList.add("active");
+  if (!avatarCreator) return;
 
-  const saved = localStorage.getItem(
-    `worldlyAvatar_${currentUser.uid}`
-  );
+  avatarCreator.classList.add("active");
 
-  if (saved) {
-    Object.assign(avatarSettings, JSON.parse(saved));
+  try {
+    const saved = localStorage.getItem(
+      `worldlyAvatar_${currentUser.uid}`
+    );
+
+    if (saved) {
+      Object.assign(avatarSettings, JSON.parse(saved));
+    }
+  } catch (error) {
+    console.error("Avatar loading error:", error);
   }
 
-  $("avatarNameInput").value = avatarSettings.name;
-  $("avatarSkin").value = avatarSettings.skin;
-  $("avatarHair").value = avatarSettings.hair;
-  $("avatarOutfit").value = avatarSettings.outfit;
+  if (getElement("avatarNameInput")) {
+    getElement("avatarNameInput").value = avatarSettings.name;
+  }
+
+  if (getElement("avatarSkin")) {
+    getElement("avatarSkin").value = avatarSettings.skin;
+  }
+
+  if (getElement("avatarHair")) {
+    getElement("avatarHair").value = avatarSettings.hair;
+  }
+
+  if (getElement("avatarOutfit")) {
+    getElement("avatarOutfit").value = avatarSettings.outfit;
+  }
 }
 
-$("avatarCustomizeBtn")?.addEventListener(
+getElement("avatarCustomizeBtn")?.addEventListener(
   "click",
   openAvatarCreator
 );
 
-$("closeAvatarCreator")?.addEventListener("click", () => {
+getElement("closeAvatarCreator")?.addEventListener("click", () => {
   avatarCreator?.classList.remove("active");
 });
 
-$("saveAvatarBtn")?.addEventListener("click", async () => {
-  if (!currentUser) return;
+getElement("saveAvatarBtn")?.addEventListener("click", () => {
+  if (!currentUser) {
+    showAuthModal("login");
+    return;
+  }
 
   avatarSettings.name =
-    $("avatarNameInput").value.trim() || "Worldly User";
+    getElement("avatarNameInput")?.value.trim() || "Worldly User";
 
-  avatarSettings.skin = $("avatarSkin").value;
-  avatarSettings.hair = $("avatarHair").value;
-  avatarSettings.outfit = $("avatarOutfit").value;
+  avatarSettings.skin =
+    getElement("avatarSkin")?.value || "medium";
 
-  localStorage.setItem(
-    `worldlyAvatar_${currentUser.uid}`,
-    JSON.stringify(avatarSettings)
-  );
+  avatarSettings.hair =
+    getElement("avatarHair")?.value || "black";
 
-  $("avatarName").textContent = avatarSettings.name;
+  avatarSettings.outfit =
+    getElement("avatarOutfit")?.value || "purple";
+
+  try {
+    localStorage.setItem(
+      `worldlyAvatar_${currentUser.uid}`,
+      JSON.stringify(avatarSettings)
+    );
+  } catch (error) {
+    console.error("Avatar save error:", error);
+    showToast("Could not save avatar.");
+    return;
+  }
+
+  if (getElement("avatarName")) {
+    getElement("avatarName").textContent = avatarSettings.name;
+  }
 
   window.dispatchEvent(
     new CustomEvent("worldly:avatar-update", {
@@ -75,60 +112,74 @@ $("saveAvatarBtn")?.addEventListener("click", async () => {
 // WORLDLY BOTTLE COMPOSER
 // ==================================
 
-const bottleComposer = $("bottleComposer");
+const bottleComposer = getElement("bottleComposer");
 
-$("writeBottleBtn")?.addEventListener("click", () => {
+getElement("writeBottleBtn")?.addEventListener("click", () => {
   if (!currentUser) {
     showAuthModal("login");
     return;
   }
 
   bottleComposer?.classList.add("active");
-  $("bottleMessage").focus();
+  getElement("bottleMessage")?.focus();
 });
 
-$("closeBottleComposer")?.addEventListener("click", () => {
+getElement("closeBottleComposer")?.addEventListener("click", () => {
   bottleComposer?.classList.remove("active");
 });
 
-$("bottleMessage")?.addEventListener("input", () => {
-  const message = $("bottleMessage").value;
+getElement("bottleMessage")?.addEventListener("input", () => {
+  const message = getElement("bottleMessage").value;
 
-  $("bottlePaper").textContent =
-    message || "Your message will appear here...";
+  if (getElement("bottlePaper")) {
+    getElement("bottlePaper").textContent =
+      message || "Your message will appear here...";
+  }
 
-  $("messageCharCount").textContent =
-    `${message.length}/250`;
+  if (getElement("messageCharCount")) {
+    getElement("messageCharCount").textContent =
+      `${message.length}/250`;
+  }
 });
 
 // ==================================
 // THROW MESSAGE BOTTLE
 // ==================================
 
-$("throwBottleBtn")?.addEventListener("click", async () => {
+getElement("throwBottleBtn")?.addEventListener("click", () => {
   if (!currentUser) {
     showAuthModal("login");
     return;
   }
 
-  const message = $("bottleMessage").value.trim();
+  const message = getElement("bottleMessage")?.value.trim() || "";
 
   if (!message) {
-    $("bottleStatus").textContent =
-      "Please write a message first.";
+    if (getElement("bottleStatus")) {
+      getElement("bottleStatus").textContent =
+        "Please write a message first.";
+    }
     return;
   }
 
   if (message.length > 250) {
-    $("bottleStatus").textContent =
-      "Message must be under 250 characters.";
+    if (getElement("bottleStatus")) {
+      getElement("bottleStatus").textContent =
+        "Message must be under 250 characters.";
+    }
     return;
   }
 
-  const button = $("throwBottleBtn");
+  const button = getElement("throwBottleBtn");
+
+  if (!button) return;
 
   button.disabled = true;
-  $("bottleStatus").textContent = "Preparing your bottle...";
+
+  if (getElement("bottleStatus")) {
+    getElement("bottleStatus").textContent =
+      "Preparing your bottle...";
+  }
 
   window.dispatchEvent(
     new CustomEvent("worldly:throw-bottle", {
@@ -140,18 +191,29 @@ $("throwBottleBtn")?.addEventListener("click", async () => {
     })
   );
 
-  $("bottleMessage").value = "";
-  $("bottlePaper").textContent =
-    "Your message will appear here...";
+  getElement("bottleMessage").value = "";
 
-  $("messageCharCount").textContent = "0/250";
+  if (getElement("bottlePaper")) {
+    getElement("bottlePaper").textContent =
+      "Your message will appear here...";
+  }
 
-  $("bottleStatus").textContent =
-    "Your bottle is ready to travel!";
+  if (getElement("messageCharCount")) {
+    getElement("messageCharCount").textContent = "0/250";
+  }
+
+  if (getElement("bottleStatus")) {
+    getElement("bottleStatus").textContent =
+      "Your bottle is ready to travel!";
+  }
 
   setTimeout(() => {
     bottleComposer?.classList.remove("active");
-    $("bottleStatus").textContent = "";
+
+    if (getElement("bottleStatus")) {
+      getElement("bottleStatus").textContent = "";
+    }
+
     button.disabled = false;
   }, 1200);
 });
