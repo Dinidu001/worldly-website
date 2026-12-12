@@ -1,30 +1,237 @@
-/* WORLDLY 3D GAME */
+
+/* =================================
+   WORLDLY 3D ISLAND GAME
+================================= */
+
+.island-game-section {
+  width: 100%;
+  padding: 70px 20px;
+  background: var(--bg, #0c0c19);
+}
+
+.island-game-section .section-heading {
+  text-align: center;
+  margin-bottom: 30px;
+
+}
+
+.island-game-section .section-heading h2 {
+  color: var(--text, #ffffff);
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.island-game-section .section-heading p {
+  color: var(--muted, #a4a2bc);
+  font-size: 15px;
+}
+
+/* GAME CONTAINER */
 
 #islandGame {
   position: relative;
   width: 100%;
+  max-width: 1200px;
   min-height: 600px;
+  margin: auto;
   overflow: hidden;
-  border-radius: 20px;
-  background: #0b6d91;
+  border-radius: 24px;
+  background: #87ceeb;
+  border: 1px solid rgba(255,255,255,0.15);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
 }
+
+/* 3D CANVAS */
 
 #islandCanvas {
   display: block;
   width: 100%;
   height: 600px;
+  outline: none;
 }
+
+/* GAME LOADING */
+
+.game-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  color: white;
+  background: linear-gradient(135deg, #075985, #0e7490);
+  transition: opacity 0.5s ease;
+}
+
+.game-loading span {
+  font-size: 65px;
+  animation: islandLoading 1.5s infinite ease-in-out;
+}
+
+.game-loading p {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+@keyframes islandLoading {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+/* GAME INFORMATION */
+
+.game-info {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.game-location,
+.game-weather {
+  padding: 12px 16px;
+  border-radius: 14px;
+  color: white;
+  background: rgba(10, 20, 40, 0.65);
+  backdrop-filter: blur(12px);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* GAME CONTROLS */
 
 .game-controls {
   position: absolute;
-  bottom: 20px;
-  left: 20px;
+  bottom: 22px;
+  left: 22px;
   z-index: 5;
 }
 
 .game-controls button {
-  padding: 12px 20px;
+  padding: 14px 24px;
   border: none;
-  border-radius: 12px;
+  border-radius: 14px;
   cursor: pointer;
+  color: white;
+  background: linear-gradient(135deg, #8957ff, #4c83ff);
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 8px 25px rgba(70, 70, 180, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.game-controls button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(70, 70, 180, 0.55);
+}
+
+.game-controls p {
+  margin-top: 10px;
+  padding: 8px 12px;
+  width: fit-content;
+  border-radius: 10px;
+  color: white;
+  background: rgba(10, 20, 40, 0.65);
+  font-size: 12px;
+}
+
+/* BOTTLE INFORMATION */
+
+.bottle-info {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 300px;
+  padding: 13px 16px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 14px;
+  color: white;
+  background: rgba(10, 20, 40, 0.65);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+
+  .island-game-section {
+    padding: 45px 12px;
+  }
+
+  #islandGame {
+    min-height: 500px;
+    border-radius: 16px;
+  }
+
+  #islandCanvas {
+    height: 500px;
+  }
+
+  .game-info {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .game-location,
+  .game-weather {
+    padding: 9px 11px;
+    font-size: 11px;
+  }
+
+  .game-controls {
+    bottom: 12px;
+    left: 12px;
+  }
+
+  .game-controls button {
+    padding: 12px 15px;
+    font-size: 13px;
+  }
+
+  .game-controls p {
+    font-size: 10px;
+  }
+
+  .bottle-info {
+    right: 12px;
+    bottom: 12px;
+    max-width: 145px;
+    padding: 10px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+
+  .bottle-info {
+    display: none;
+  }
+
+  #islandGame {
+    min-height: 450px;
+  }
+
+  #islandCanvas {
+    height: 450px;
+  }
 }
