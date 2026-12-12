@@ -1,561 +1,348 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111126">
-  <meta name="description" content="Meet the world and make real friends with Worldly.">
+  <meta name="theme-color" content="#071d2b">
+  <meta name="description" content="Worldly - Meet the world. Make real friends.">
 
-  <title>Worldly — Meet the World</title>
+  <title>Worldly — Your Little Island</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="game/game.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="game/avatar.css">
 </head>
 
 <body>
 
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-
-  <!-- NAVBAR -->
-  <header class="navbar">
-
-    <a class="brand" href="#">
-      <span class="brand-icon">W</span>
+  <!-- NAVIGATION -->
+  <header class="topbar">
+    <a href="#" class="brand">
+      <span class="brand-symbol">W</span>
       <span>worldly<span class="brand-dot">.</span></span>
     </a>
 
-    <nav>
-      <a href="#islandGameSection">Island World</a>
-      <a href="#discover">Discover</a>
-      <a href="#about">About</a>
-    </nav>
-
-    <div class="nav-actions">
-
-      <button id="themeBtn" class="icon-btn" aria-label="Switch theme">☀</button>
-
-      <span id="userNameDisplay" class="hidden"></span>
-
-      <button class="btn btn-outline" id="navLogin">Log in</button>
-
-      <button class="btn btn-primary" id="navSignup">
-        Join Worldly <span>↗</span>
-      </button>
-
+    <div class="topbar-right">
+      <span id="userNameDisplay" class="user-name"></span>
+      <button id="navLogin" class="nav-login">Log in</button>
+      <button id="navSignup" class="nav-signup">Join Worldly</button>
+      <button id="logoutBtn" class="logout-btn hidden">Log out</button>
     </div>
   </header>
 
-
   <main>
 
-    <!-- MY PROFILE SECTION -->
-    <section id="profileSection" class="profile-section hidden">
-
-      <div class="profile-container">
-
-        <span class="eyebrow">YOUR PERSONAL SPACE</span>
-
-        <h2>My Worldly Profile</h2>
-
-        <p>Show the world who you are.</p>
-
-        <div class="profile-card">
-
-          <img
-            id="profilePhoto"
-            src="https://placehold.co/150x150?text=Profile"
-            alt="Profile Photo"
-          >
-
-          <h3 id="profileDisplayName">Your Name</h3>
-
-          <p id="profileDisplayCountry">Your Country</p>
-
-          <p id="profileDisplayBio">
-            Tell the world about yourself.
-          </p>
-
-          <p id="profileDisplayInterests">
-            Your interests
-          </p>
-
-        </div>
-
-        <div class="profile-edit">
-
-          <h3>Edit Your Profile</h3>
-
-          <form id="profileForm">
-
-            <label for="profileName">Profile Name</label>
-
-            <input
-              id="profileName"
-              type="text"
-              placeholder="Enter your name"
-              required
-              maxlength="50"
-            >
-
-            <label for="profilePhotoURL">Profile Photo URL</label>
-
-            <input
-              id="profilePhotoURL"
-              type="url"
-              placeholder="https://example.com/photo.jpg"
-            >
-
-            <label for="profileCountry">Country</label>
-
-            <input
-              id="profileCountry"
-              type="text"
-              placeholder="Enter your country"
-              maxlength="60"
-            >
-
-            <label for="profileBio">About Me</label>
-
-            <textarea
-              id="profileBio"
-              placeholder="Tell the world about yourself..."
-              maxlength="500"
-            ></textarea>
-
-            <label for="profileInterests">Interests</label>
-
-            <input
-              id="profileInterests"
-              type="text"
-              placeholder="Music, Gaming, Travel..."
-              maxlength="200"
-            >
-
-            <button
-              type="submit"
-              class="btn btn-primary"
-              id="saveProfileBtn"
-            >
-              Save Profile
-            </button>
-
-          </form>
-
-          <p id="profileMessage" role="status"></p>
-
-        </div>
-
+    <!-- WELCOME -->
+    <section class="welcome-section">
+      <div>
+        <span class="welcome-label">YOUR PRIVATE LITTLE WORLD</span>
+        <h1>Welcome to <span>Worldly.</span></h1>
+        <p>A little island. A big ocean. Endless possibilities.</p>
       </div>
 
+      <div class="daily-status">
+        <span class="status-dot"></span>
+        <span id="connectionStatus">Connecting...</span>
+      </div>
     </section>
 
-
-    <!-- WORLDLY ISLAND GAME -->
-    <section id="islandGameSection" class="island-game-section">
-
-      <div class="section-heading">
-
+    <!-- PROFILE -->
+    <section id="profileSection" class="profile-panel hidden">
+      <div class="profile-heading">
         <div>
-          <span class="eyebrow">YOUR NEW WORLD</span>
-
-          <h2>
-            Welcome to <span class="gradient-text">Island World.</span>
-          </h2>
-
-          <p>
-            Explore your island and discover messages from around the world.
-          </p>
+          <span class="eyebrow">YOUR IDENTITY</span>
+          <h2>My Profile</h2>
         </div>
-
+        <button id="closeProfileBtn" type="button">✕</button>
       </div>
 
+      <div class="profile-preview">
+        <img id="profilePhoto" src="https://placehold.co/120x120?text=Avatar" alt="Profile">
+        <div>
+          <h3 id="profileDisplayName">Your Name</h3>
+          <p id="profileDisplayCountry">Your Country</p>
+          <p id="profileDisplayBio">Your story begins here.</p>
+        </div>
+      </div>
+
+      <form id="profileForm">
+        <label for="profileName">Your name</label>
+        <input id="profileName" type="text" maxlength="50" required>
+
+        <label for="profilePhotoURL">Profile photo URL</label>
+        <input id="profilePhotoURL" type="url" placeholder="https://example.com/photo.jpg">
+
+        <label for="profileCountry">Country</label>
+        <input id="profileCountry" type="text" maxlength="60">
+
+        <label for="profileBio">About you</label>
+        <textarea id="profileBio" maxlength="500"></textarea>
+
+        <label for="profileInterests">Interests</label>
+        <input id="profileInterests" type="text" maxlength="200">
+
+        <button type="submit" class="primary-button">Save Profile</button>
+      </form>
+      <p id="profileMessage" role="status"></p>
+    </section>
+
+    <!-- ISLAND GAME -->
+    <section class="island-section">
+
+      <div class="island-heading">
+        <div>
+          <span class="eyebrow">A WORLD OF YOUR OWN</span>
+          <h2>Your Little <span>Island</span></h2>
+          <p>Relax, explore and send a little message across the sea.</p>
+        </div>
+
+        <div class="island-online">
+          <span></span> Your island
+        </div>
+      </div>
+
+      <!-- GAME WORLD -->
       <div id="islandGame">
 
-        <!-- 3D GAME CANVAS -->
         <canvas id="islandCanvas"></canvas>
 
-        <!-- GAME LOADING MESSAGE -->
         <div id="gameLoading" class="game-loading">
-          <span>🌴</span>
-          <p>Preparing your island...</p>
+          <div class="loading-icon">🌴</div>
+          <p>Preparing your little island...</p>
         </div>
 
-        <!-- GAME INFORMATION -->
-        <div class="game-info">
+        <!-- AVATAR NAME -->
+        <div class="avatar-name-tag" id="avatarNameTag">
+          <span id="avatarName">You</span>
+        </div>
 
-          <div class="game-location">
-            <span>📍</span>
-            <div>
-              <strong>Worldly Island</strong>
-              <small>Your peaceful little world</small>
+        <!-- ISLAND INFO -->
+        <div class="island-location">
+          <span>📍</span>
+          <div>
+            <strong>Worldly Island</strong>
+            <small>Your peaceful little world</small>
+          </div>
+        </div>
+
+        <!-- BOTTLE COUNT -->
+        <div class="bottle-counter">
+          <span class="counter-icon">🍾</span>
+          <div>
+            <strong id="bottleCount">1 / 1</strong>
+            <small>Daily bottles</small>
+          </div>
+        </div>
+
+        <!-- BOTTLE FLOATING MESSAGE -->
+        <div class="floating-message" id="floatingMessage">
+          <span>🌊</span>
+          <span>A message may be waiting for you...</span>
+        </div>
+
+        <!-- GAME ACTIONS -->
+        <div class="island-actions">
+
+          <button id="enterIslandBtn" class="enter-island-button" type="button">
+            <span>✦</span> Enter Island
+          </button>
+
+          <button id="avatarCustomizeBtn" class="round-game-button" type="button" aria-label="Customize avatar">
+            👤
+          </button>
+
+          <button id="writeBottleBtn" class="round-game-button write-bottle-button" type="button" aria-label="Write a message">
+            ✉
+          </button>
+
+        </div>
+
+        <div class="movement-hint">
+          WASD / Arrow Keys to move
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- BOTTLE COMPOSER -->
+    <section id="bottleComposer" class="bottle-panel hidden">
+
+      <button id="closeBottleComposer" class="panel-close" type="button">✕</button>
+
+      <span class="eyebrow">A MESSAGE FOR THE WORLD</span>
+      <h2>Send a Message in a Bottle</h2>
+      <p>Someone, somewhere, may find your little message.</p>
+
+      <div class="bottle-writing-layout">
+
+        <div class="bottle-preview" id="bottlePreview">
+          <div class="bottle-cork"></div>
+          <div class="bottle-glass">
+            <div class="bottle-paper" id="bottlePaper">
+              <span>Your message...</span>
             </div>
           </div>
-
-          <div class="game-weather">
-            ☀️ Sunny
-          </div>
-
         </div>
 
-        <!-- GAME CONTROLS -->
-        <div class="game-controls">
+        <div class="bottle-writing">
+          <label for="bottleMessage">Your message</label>
+          <textarea
+            id="bottleMessage"
+            maxlength="300"
+            placeholder="Write something kind to a stranger..."
+          ></textarea>
 
-          <button id="enterIslandBtn" type="button">
-            🌴 Enter Island
+          <div class="message-count">
+            <span id="messageCharCount">0</span> / 300
+          </div>
+
+          <button id="throwBottleBtn" class="throw-button" type="button">
+            🌊 Throw into the ocean
           </button>
 
-          <p>
-            Use W A S D or Arrow Keys to move
-          </p>
-
-        </div>
-
-        <!-- BOTTLE INFORMATION -->
-        <div class="bottle-info">
-          <span>🍾</span>
-          <span>Messages from the ocean are coming soon!</span>
+          <p id="bottleStatus" role="status"></p>
         </div>
 
       </div>
 
     </section>
 
+    <!-- AVATAR CREATOR -->
+    <section id="avatarCreator" class="avatar-panel hidden">
 
-    <!-- HERO SECTION -->
-    <section class="hero">
+      <button id="closeAvatarCreator" class="panel-close" type="button">✕</button>
 
-      <div class="hero-content">
+      <span class="eyebrow">MAKE IT YOURS</span>
+      <h2>Create Your Avatar</h2>
+      <p>Choose the look that represents you.</p>
 
-        <div class="eyebrow">
-          <span class="live-dot"></span>
-          YOUR WORLD IS WAITING
+      <div class="avatar-editor">
+
+        <div class="avatar-large-preview" id="avatarPreview">
+          <span>🧍</span>
         </div>
 
-        <h1>
-          Friendship has<br>
-          no <span class="gradient-text">borders.</span>
-        </h1>
+        <div class="avatar-options">
 
-        <p class="hero-description">
-          Meet amazing people, discover new cultures, and build
-          genuine friendships across the world.
-        </p>
+          <label for="avatarNameInput">Avatar name</label>
+          <input id="avatarNameInput" type="text" maxlength="30" placeholder="Your name">
 
-        <div class="hero-buttons">
+          <label for="avatarSkin">Skin tone</label>
+          <select id="avatarSkin">
+            <option value="light">Light</option>
+            <option value="medium" selected>Medium</option>
+            <option value="tan">Tan</option>
+            <option value="dark">Dark</option>
+          </select>
 
-          <button class="btn btn-primary btn-large" id="heroJoin">
-            Find your people <span>→</span>
+          <label for="avatarHair">Hair style</label>
+          <select id="avatarHair">
+            <option value="short">Short</option>
+            <option value="long">Long</option>
+            <option value="curly">Curly</option>
+          </select>
+
+          <label for="avatarOutfit">Outfit color</label>
+          <select id="avatarOutfit">
+            <option value="purple">Purple</option>
+            <option value="blue">Blue</option>
+            <option value="green">Green</option>
+            <option value="pink">Pink</option>
+            <option value="white">White</option>
+          </select>
+
+          <button id="saveAvatarBtn" class="primary-button" type="button">
+            Save Avatar
           </button>
 
-          <a class="btn btn-glass btn-large" href="#discover">
-            Explore community
-          </a>
-
         </div>
-
-        <div class="hero-note">
-
-          <span class="avatar-stack">
-            <i>🌎</i>
-            <i>👩🏻</i>
-            <i>👨🏽</i>
-            <i>👩🏿</i>
-          </span>
-
-          <span>One world. Countless connections.</span>
-
-        </div>
-
-      </div>
-
-      <div class="hero-art">
-
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-
-        <div class="world-globe">🌍</div>
-
-        <div class="float-card card-top">
-          <span>🇯🇵</span>
-
-          <div>
-            <b>Tokyo, Japan</b>
-            <small>Discover a new culture</small>
-          </div>
-        </div>
-
-        <div class="float-card card-bottom">
-          <span>💬</span>
-
-          <div>
-            <b>New conversations</b>
-            <small>Your next friend is out there</small>
-          </div>
-        </div>
-
-        <div class="sparkle sparkle-one">✦</div>
-        <div class="sparkle sparkle-two">✧</div>
-
       </div>
 
     </section>
 
-
-    <!-- STATS -->
-    <section class="stats">
-
-      <div>
-        <strong>🌎</strong>
-        <span>One global community</span>
-      </div>
-
-      <div>
-        <strong>💬</strong>
-        <span>Meaningful conversations</span>
-      </div>
-
-      <div>
-        <strong>🤝</strong>
-        <span>Friendships without borders</span>
-      </div>
-
-    </section>
-
-
-    <!-- DISCOVER -->
-    <section class="discover-section" id="discover">
-
-      <div class="section-heading">
-
+    <!-- MESSAGE INBOX -->
+    <section class="inbox-section">
+      <div class="inbox-heading">
         <div>
-          <span class="eyebrow">EXPLORE THE WORLD</span>
-
-          <h2>
-            People worth <span class="gradient-text">meeting.</span>
-          </h2>
-
-          <p>Every friendship starts with a hello.</p>
-
+          <span class="eyebrow">FROM THE OCEAN</span>
+          <h2>Found Bottles</h2>
+          <p>Messages waiting to be discovered.</p>
         </div>
-
-        <span class="preview-label">PREVIEW PROFILES</span>
-
+        <span class="inbox-icon">🍾</span>
       </div>
 
-      <div class="people-grid">
-
-        <article class="person-card">
-
-          <div class="person-cover cover-one">
-            <span>🇯🇵</span>
-          </div>
-
-          <div class="person-info">
-
-            <div class="person-avatar">👩🏻</div>
-
-            <h3>Yuki</h3>
-
-            <p>Tokyo, Japan</p>
-
-            <span class="interest">Culture · Music</span>
-
-          </div>
-
-        </article>
-
-        <article class="person-card">
-
-          <div class="person-cover cover-two">
-            <span>🇧🇷</span>
-          </div>
-
-          <div class="person-info">
-
-            <div class="person-avatar">👨🏽</div>
-
-            <h3>Lucas</h3>
-
-            <p>São Paulo, Brazil</p>
-
-            <span class="interest">Travel · Football</span>
-
-          </div>
-
-        </article>
-
-        <article class="person-card">
-
-          <div class="person-cover cover-three">
-            <span>🇫🇷</span>
-          </div>
-
-          <div class="person-info">
-
-            <div class="person-avatar">👩🏼</div>
-
-            <h3>Amélie</h3>
-
-            <p>Paris, France</p>
-
-            <span class="interest">Art · Photography</span>
-
-          </div>
-
-        </article>
-
+      <div id="foundBottles" class="found-bottles">
+        <div class="empty-bottles">
+          <span>🌊</span>
+          <p>No bottles found yet.</p>
+          <small>Keep an eye on the ocean!</small>
+        </div>
       </div>
-
-      <p class="preview-note">
-        These are sample design profiles, not real registered users.
-      </p>
-
-    </section>
-
-
-    <!-- JOIN BANNER -->
-    <section class="join-banner" id="about">
-
-      <div>
-
-        <span class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
-
-        <h2>
-          Make the world<br>
-          feel a little smaller.
-        </h2>
-
-      </div>
-
-      <button class="btn btn-primary btn-large" id="bottomJoin">
-        Join Worldly <span>→</span>
-      </button>
-
     </section>
 
   </main>
 
+  <!-- MESSAGE VIEW -->
+  <div id="messageModal" class="overlay-modal hidden">
+    <div class="dialog-card">
+      <button id="closeMessageModal" class="panel-close" type="button">✕</button>
+      <span class="eyebrow">A MESSAGE FROM THE OCEAN</span>
+      <h2>You found a bottle!</h2>
+      <div class="found-message-bottle">🍾</div>
+      <p id="foundMessageText"></p>
+      <button id="replyMessageBtn" class="primary-button" type="button">Reply to sender</button>
+    </div>
+  </div>
 
-  <!-- FOOTER -->
-  <footer>
+  <!-- AUTH MODAL -->
+  <div class="overlay-modal hidden" id="authModal">
+    <div class="dialog-card auth-card">
+      <button class="panel-close" id="modalClose" type="button">✕</button>
 
-    <a class="brand" href="#">
-      <span class="brand-icon">W</span>
-      <span>worldly<span class="brand-dot">.</span></span>
-    </a>
-
-    <span>Meet the World. Make Real Friends.</span>
-
-    <span>© 2026 Worldly</span>
-
-  </footer>
-
-
-  <!-- LOGIN / SIGNUP MODAL -->
-  <div class="modal hidden" id="authModal">
-
-    <div class="modal-backdrop" id="modalBackdrop"></div>
-
-    <div class="modal-box">
-
-      <button class="modal-close" id="modalClose">×</button>
-
-      <div class="modal-logo">W</div>
-
-      <h2 id="modalTitle">Join Worldly</h2>
-
-      <p id="modalSubtitle">
-        Your global friendships start here.
-      </p>
+      <div class="auth-logo">W</div>
+      <h2 id="modalTitle">Welcome to Worldly</h2>
+      <p id="modalSubtitle">Your little world is waiting.</p>
 
       <div class="auth-tabs">
-
-        <button class="auth-tab active" id="loginTab">
-          Log in
-        </button>
-
-        <button class="auth-tab" id="signupTab">
-          Create account
-        </button>
-
+        <button id="loginTab" class="auth-tab active" type="button">Log in</button>
+        <button id="signupTab" class="auth-tab" type="button">Create account</button>
       </div>
 
       <form id="authForm">
+        <label for="nameInput" id="nameLabel" class="hidden">Your name</label>
+        <input id="nameInput" class="hidden" type="text" placeholder="Your name">
 
-        <label id="nameLabel" class="hidden">
-          Your name
-        </label>
+        <label for="emailInput">Email address</label>
+        <input id="emailInput" type="email" placeholder="you@example.com" required>
 
-        <input
-          id="nameInput"
-          class="hidden"
-          type="text"
-          placeholder="Enter your name"
-        >
+        <label for="passwordInput">Password</label>
+        <input id="passwordInput" type="password" minlength="6" placeholder="At least 6 characters" required>
 
-        <label>Email address</label>
-
-        <input
-          id="emailInput"
-          type="email"
-          placeholder="you@example.com"
-          required
-        >
-
-        <label>Password</label>
-
-        <input
-          id="passwordInput"
-          type="password"
-          placeholder="At least 6 characters"
-          minlength="6"
-          required
-        >
-
-        <button
-          class="btn btn-primary submit-btn"
-          id="submitBtn"
-          type="submit"
-        >
-          Log in
-        </button>
-
+        <button id="submitBtn" class="primary-button" type="submit">Log in</button>
       </form>
 
-      <div class="separator">
-        <span>OR</span>
-      </div>
+      <div class="auth-divider">OR</div>
 
-      <button class="google-btn" id="googleBtn">
-        <b>G</b> Continue with Google
+      <button id="googleBtn" class="google-button" type="button">
+        G &nbsp; Continue with Google
       </button>
 
-      <p class="auth-message" id="authMessage" role="status"></p>
-
-      <p class="terms">
-        By continuing, you agree to use Worldly respectfully and safely.
-      </p>
-
+      <p id="authMessage" class="form-message" role="status"></p>
     </div>
-
   </div>
 
-
   <!-- TOAST -->
-  <div class="toast" id="toast"></div>
+  <div id="toast" class="toast" role="status"></div>
 
-
-  <!-- MAIN APPLICATION -->
+  <!-- APPLICATION -->
   <script type="module" src="app.js"></script>
-
-  <!-- 3D ISLAND GAME -->
   <script type="module" src="game/island.js"></script>
 
 </body>
 </html>
-```
