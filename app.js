@@ -27,7 +27,9 @@ let authMode = "login";
 let allBottles = {};
 let selectedBottle = null;
 let stopBottleListener = null;
+let stopChatListener = null;
 let claimingBottle = false;
+let currentProfile = {};
 
 const $ = (id) => document.getElementById(id);
 
@@ -105,7 +107,9 @@ function showAuthModal(mode = "login") {
   $("signupTab")?.classList.toggle("active", signup);
   $("loginTab")?.classList.toggle("active", !signup);
 
-  if ($("authMessage")) $("authMessage").textContent = "";
+  if ($("authMessage")) {
+    $("authMessage").textContent = "";
+  }
 }
 
 function closeAuthModal() {
@@ -128,10 +132,26 @@ $("signupTab")?.addEventListener("click", () => {
 });
 
 // ==========================================
+// AVATAR SETTINGS
+// ==========================================
+
+const avatarCreator = $("avatarCreator");
+
+const avatarSettings = {
+  name: "Worldly User",
+  skin: "medium",
+  hair: "black",
+  outfit: "purple"
+};
+
+// ==========================================
 // PUBLIC PROFILE SYNC
 // ==========================================
 
-async function syncPublicProfile(profile = {}, avatar = {}) {
+async function syncPublicProfile(
+  profile = currentProfile,
+  avatar = avatarSettings
+) {
   if (!currentUser) return;
 
   const publicData = {
@@ -214,12 +234,14 @@ $("authForm")?.addEventListener("submit", async (event) => {
         photoURL: ""
       };
 
+      currentProfile = profile;
+
       await set(
         ref(database, `users/${result.user.uid}/profile`),
         profile
       );
 
-      await syncPublicProfile(profile);
+      await syncPublicProfile(profile, avatarSettings);
     } else {
       await signInWithEmailAndPassword(
         auth,
@@ -308,9 +330,11 @@ async function loadUserProfile() {
       ref(database, `users/${currentUser.uid}/profile`)
     );
 
-    const profile = snapshot.exists()
+    currentProfile = snapshot.exists()
       ? snapshot.val()
       : {};
+
+    const profile = currentProfile;
 
     const name =
       profile.name ||
@@ -336,7 +360,9 @@ async function loadUserProfile() {
         profile.interests || "No interests added yet.";
     }
 
-    if ($("profileName")) $("profileName").value = name;
+    if ($("profileName")) {
+      $("profileName").value = name;
+    }
 
     if ($("profileCountry")) {
       $("profileCountry").value = profile.country || "";
@@ -367,6 +393,7 @@ async function loadUserProfile() {
 }
 
 // Profile photo preview
+
 $("profilePhotoFile")?.addEventListener("change", (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -423,8 +450,9 @@ $("profileForm")?.addEventListener("submit", async (event) => {
       });
     }
 
+    currentProfile = profile;
+
     await syncPublicProfile(profile, avatarSettings);
-    await loadUserProfile();
 
     if ($("profileMessage")) {
       $("profileMessage").textContent =
@@ -445,15 +473,6 @@ $("profileForm")?.addEventListener("submit", async (event) => {
 // ==========================================
 // AVATAR SYSTEM
 // ==========================================
-
-const avatarCreator = $("avatarCreator");
-
-const avatarSettings = {
-  name: "Worldly User",
-  skin: "medium",
-  hair: "black",
-  outfit: "purple"
-};
 
 async function loadSavedAvatar() {
   if (!currentUser) return;
@@ -477,7 +496,7 @@ async function loadSavedAvatar() {
       })
     );
 
-    await syncPublicProfile({}, avatarSettings);
+    await syncPublicProfile(currentProfile, avatarSettings);
   } catch (error) {
     console.error("Avatar loading error:", error);
   }
@@ -536,7 +555,7 @@ $("saveAvatarBtn")?.addEventListener("click", async () => {
       avatarSettings
     );
 
-    await syncPublicProfile({}, avatarSettings);
+    await syncPublicProfile(currentProfile, avatarSettings);
 
     if ($("avatarName")) {
       $("avatarName").textContent = avatarSettings.name;
@@ -616,6 +635,10 @@ function renderBottleInbox(bottles) {
 
   container.replaceChildren();
 
+  const availableHeading = document.createElement("h3");
+  availableHeading.textContent = "Messages from the Ocean";
+  container.appendChild(availableHeading);
+
   if (!bottles.length) {
     const empty = document.createElement("p");
     empty.className = "empty-bottles";
@@ -623,31 +646,96 @@ function renderBottleInbox(bottles) {
       "The ocean is quiet. No new bottles have arrived yet.";
 
     container.appendChild(empty);
-    return;
+  } else {
+    bottles.forEach((bottle) => {
+      const card = document.createElement("div");
+      card.className = "found-bottle-card";
+
+      const title = document.createElement("h3");
+      title.textContent = "A message in a bottle";
+
+      const sender = document.createElement("p");
+      sender.textContent =
+        `From: ${bottle.senderName || "A Worldly traveler"}`;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Claim Bottle";
+
+      button.addEventListener("click", () => {
+        claimBottle(bottle.id);
+      });
+
+      card.append(title, sender, button);
+      container.appendChild(card);
+    });
   }
 
-  bottles.forEach((bottle) => {
-    const card = document.createElement("div");
-    card.className = "found-bottle-card";
+  // Sender's claimed bottles and conversations
 
-    const title = document.createElement("h3");
-    title.textContent = "A message in a bottle";
+  const sentBottles = Object.entries(allBottles)
+    .filter(([id, bottle]) =>
+      bottle &&
+      bottle.senderId === currentUser?.uid &&
+      bottle.status === "claimed"
+    )
+    .map(([id, bottle]) => ({
+      id,
+      ...bottle
+    }));
 
-    const sender = document.createElement("p");
-    sender.textContent =
-      `From: ${bottle.senderName || "A Worldly traveler"}`;
+  const sentHeading = document.createElement("h3");
+  sentHeading.textContent = "Your Bottle Conversations";
+  container.appendChild(sentHeading);
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "Claim Bottle";
+  if (!sentBottles.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-bottles";
+    empty.textContent =
+      "When someone finds your bottle, your conversation will appear here.";
 
-    button.addEventListener("click", () => {
-      claimBottle(bottle.id);
+    container.appendChild(empty);
+  } else {
+    sentBottles.forEach((bottle) => {
+      const card = document.createElement("div");
+      card.className = "found-bottle-card";
+
+      const title = document.createElement("h3");
+      title.textContent = "Someone found your bottle!";
+
+      const finder = document.createElement("p");
+      finder.textContent =
+        `Found by: ${bottle.claimedByName || "A Worldly traveler"}`;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Open Conversation";
+
+      button.addEventListener("click", async () => {
+        try {
+          const messageSnapshot = await get(
+            ref(database, `bottleMessages/${bottle.id}`)
+          );
+
+          const privateData = messageSnapshot.exists()
+            ? messageSnapshot.val()
+            : {};
+
+          openPrivateChat({
+            ...bottle,
+            id: bottle.id,
+            message: privateData.message || ""
+          });
+        } catch (error) {
+          console.error("Could not open conversation:", error);
+          showToast("Could not open conversation.");
+        }
+      });
+
+      card.append(title, finder, button);
+      container.appendChild(card);
     });
-
-    card.append(title, sender, button);
-    container.appendChild(card);
-  });
+  }
 }
 
 // ==========================================
@@ -750,6 +838,239 @@ function openFoundMessage(bottle) {
 $("closeMessageModal")?.addEventListener("click", () => {
   $("messageModal")?.classList.remove("active");
 });
+
+// ==========================================
+// PRIVATE CHAT SYSTEM
+// ==========================================
+
+function stopCurrentChatListener() {
+  if (stopChatListener) {
+    stopChatListener();
+    stopChatListener = null;
+  }
+}
+
+function openPrivateChat(bottle) {
+  if (!currentUser) {
+    showAuthModal("login");
+    return;
+  }
+
+  if (!bottle || !bottle.id) {
+    showToast("Conversation not found.");
+    return;
+  }
+
+  const isSender = bottle.senderId === currentUser.uid;
+  const isFinder = bottle.claimedBy === currentUser.uid;
+
+  if (!isSender && !isFinder) {
+    showToast("You are not allowed to open this conversation.");
+    return;
+  }
+
+  if (!bottle.claimedBy) {
+    showToast("This bottle has not been claimed yet.");
+    return;
+  }
+
+  selectedBottle = bottle;
+
+  const partnerName = isSender
+    ? bottle.claimedByName || "Worldly Finder"
+    : bottle.senderName || "Worldly Traveler";
+
+  if ($("chatPartnerName")) {
+    $("chatPartnerName").textContent = partnerName;
+  }
+
+  if ($("chatStatus")) {
+    $("chatStatus").textContent = "Private conversation";
+  }
+
+  $("messageModal")?.classList.remove("active");
+
+  const chat = $("privateChat");
+
+  if (chat) {
+    chat.classList.add("active");
+    chat.classList.remove("hidden");
+  }
+
+  startChatListener(bottle.id);
+}
+
+function startChatListener(bottleId) {
+  stopCurrentChatListener();
+
+  const messagesContainer = $("chatMessages");
+
+  if (messagesContainer) {
+    messagesContainer.replaceChildren();
+
+    const loading = document.createElement("p");
+    loading.textContent = "Loading conversation...";
+    messagesContainer.appendChild(loading);
+  }
+
+  const messagesRef = ref(
+    database,
+    `chats/${bottleId}/messages`
+  );
+
+  stopChatListener = onValue(
+    messagesRef,
+    (snapshot) => {
+      if (!messagesContainer) return;
+
+      messagesContainer.replaceChildren();
+
+      if (!snapshot.exists()) {
+        const empty = document.createElement("p");
+        empty.className = "empty-chat";
+        empty.textContent =
+          "This is the beginning of your conversation. Say hello!";
+
+        messagesContainer.appendChild(empty);
+        return;
+      }
+
+      const messages = Object.entries(snapshot.val())
+        .map(([id, message]) => ({
+          id,
+          ...message
+        }))
+        .sort((a, b) =>
+          (a.createdAt || 0) - (b.createdAt || 0)
+        );
+
+      messages.forEach((message) => {
+        const mine = message.senderId === currentUser?.uid;
+
+        const bubble = document.createElement("div");
+        bubble.className = mine
+          ? "chat-message sent"
+          : "chat-message received";
+
+        const text = document.createElement("p");
+        text.textContent = message.text || "";
+
+        const time = document.createElement("small");
+
+        time.textContent = message.createdAt
+          ? new Date(message.createdAt).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit"
+            })
+          : "";
+
+        bubble.append(text, time);
+        messagesContainer.appendChild(bubble);
+      });
+
+      messagesContainer.scrollTop =
+        messagesContainer.scrollHeight;
+    },
+    (error) => {
+      console.error("Chat listener error:", error);
+
+      if ($("chatStatus")) {
+        $("chatStatus").textContent =
+          "Could not load messages. Check your connection.";
+      }
+    }
+  );
+}
+
+// Send private message
+
+$("chatForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!currentUser || !selectedBottle) {
+    showToast("Please open a conversation first.");
+    return;
+  }
+
+  const input = $("chatInput");
+  const button = $("sendChatBtn");
+
+  const messageText = input?.value.trim() || "";
+
+  if (!messageText) return;
+
+  if (messageText.length > 1000) {
+    showToast("Message must be under 1000 characters.");
+    return;
+  }
+
+  const bottle = selectedBottle;
+
+  const isSender = bottle.senderId === currentUser.uid;
+  const isFinder = bottle.claimedBy === currentUser.uid;
+
+  if (!isSender && !isFinder) {
+    showToast("You cannot send messages in this conversation.");
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+  }
+
+  try {
+    const messagesRef = ref(
+      database,
+      `chats/${bottle.id}/messages`
+    );
+
+    const newMessageRef = push(messagesRef);
+
+    await set(newMessageRef, {
+      senderId: currentUser.uid,
+      text: messageText,
+      createdAt: Date.now()
+    });
+
+    if (input) {
+      input.value = "";
+      input.focus();
+    }
+  } catch (error) {
+    console.error("Chat send error:", error);
+    showToast("Message could not be sent: " + error.message);
+  } finally {
+    if (button) {
+      button.disabled = false;
+    }
+  }
+});
+
+// Reply button in found message modal
+
+$("replyMessageBtn")?.addEventListener("click", () => {
+  if (!selectedBottle) {
+    showToast("Please select a bottle first.");
+    return;
+  }
+
+  openPrivateChat(selectedBottle);
+});
+
+// Close chat
+
+function closePrivateChat() {
+  stopCurrentChatListener();
+
+  $("privateChat")?.classList.remove("active");
+
+  selectedBottle = null;
+}
+
+$("closeChatBtn")?.addEventListener(
+  "click",
+  closePrivateChat
+);
 
 // ==========================================
 // BOTTLE COMPOSER
@@ -916,6 +1237,33 @@ onAuthStateChanged(auth, async (user) => {
 
   const loggedIn = !!user;
 
+  if (!loggedIn) {
+    stopCurrentChatListener();
+
+    if (stopBottleListener) {
+      stopBottleListener();
+      stopBottleListener = null;
+    }
+
+    $("privateChat")?.classList.remove("active");
+    $("messageModal")?.classList.remove("active");
+
+    allBottles = {};
+    selectedBottle = null;
+    currentProfile = {};
+
+    updateBottleCount(0);
+    renderBottleInbox([]);
+
+    window.dispatchEvent(
+      new CustomEvent("worldly:bottles-update", {
+        detail: []
+      })
+    );
+
+    closeAuthModal();
+  }
+
   findElement("loginBtn", "navLogin")
     ?.classList.toggle("hidden", loggedIn);
 
@@ -936,25 +1284,6 @@ onAuthStateChanged(auth, async (user) => {
     await loadSavedAvatar();
 
     startBottleListener();
-  } else {
-    if (stopBottleListener) {
-      stopBottleListener();
-      stopBottleListener = null;
-    }
-
-    allBottles = {};
-    selectedBottle = null;
-
-    updateBottleCount(0);
-    renderBottleInbox([]);
-
-    window.dispatchEvent(
-      new CustomEvent("worldly:bottles-update", {
-        detail: []
-      })
-    );
-
-    closeAuthModal();
   }
 });
 
