@@ -9,7 +9,6 @@ import {
   push,
   onValue,
   runTransaction,
-  serverTimestamp,
   googleProvider,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -33,11 +32,7 @@ let claimingBottle = false;
 const $ = (id) => document.getElementById(id);
 
 function findElement(...ids) {
-  for (const id of ids) {
-    const element = $(id);
-    if (element) return element;
-  }
-  return null;
+  return ids.map($).find(Boolean) || null;
 }
 
 function showToast(message) {
@@ -49,9 +44,13 @@ function showToast(message) {
   }
 
   toast.textContent = message;
-  toast.classList.add("active");
+  toast.classList.add("active", "show");
 
-  setTimeout(() => toast.classList.remove("active"), 3000);
+  clearTimeout(showToast.timer);
+
+  showToast.timer = setTimeout(() => {
+    toast.classList.remove("active", "show");
+  }, 3000);
 }
 
 function showAuthMessage(message, isError = true) {
@@ -69,49 +68,106 @@ function showAuthMessage(message, isError = true) {
 function showAuthModal(mode = "login") {
   authMode = mode;
 
-  if (!$("authModal")) return;
+  const modal = $("authModal");
+  if (!modal) return;
 
-  $("authModal").classList.add("active");
+  modal.classList.remove("hidden");
+  modal.classList.add("active");
 
-  if (mode === "signup") {
-    if ($("modalTitle")) $("modalTitle").textContent = "Create Account";
-    if ($("modalSubtitle")) $("modalSubtitle").textContent = "Join the Worldly community";
-    if ($("submitBtn")) $("submitBtn").textContent = "Create Account";
-    if ($("nameLabel")) $("nameLabel").style.display = "block";
+  const signup = mode === "signup";
 
-    if ($("nameInput")) {
-      $("nameInput").style.display = "block";
-      $("nameInput").required = true;
-    }
-
-    $("signupTab")?.classList.add("active");
-    $("loginTab")?.classList.remove("active");
-  } else {
-    if ($("modalTitle")) $("modalTitle").textContent = "Welcome Back";
-    if ($("modalSubtitle")) $("modalSubtitle").textContent = "Login to your Worldly account";
-    if ($("submitBtn")) $("submitBtn").textContent = "Login";
-    if ($("nameLabel")) $("nameLabel").style.display = "none";
-
-    if ($("nameInput")) {
-      $("nameInput").style.display = "none";
-      $("nameInput").required = false;
-    }
-
-    $("loginTab")?.classList.add("active");
-    $("signupTab")?.classList.remove("active");
+  if ($("modalTitle")) {
+    $("modalTitle").textContent =
+      signup ? "Create Account" : "Welcome Back";
   }
+
+  if ($("modalSubtitle")) {
+    $("modalSubtitle").textContent =
+      signup
+        ? "Join the Worldly community"
+        : "Login to your Worldly account";
+  }
+
+  if ($("submitBtn")) {
+    $("submitBtn").textContent =
+      signup ? "Create Account" : "Login";
+  }
+
+  if ($("nameLabel")) {
+    $("nameLabel").style.display = signup ? "block" : "none";
+  }
+
+  if ($("nameInput")) {
+    $("nameInput").style.display = signup ? "block" : "none";
+    $("nameInput").required = signup;
+  }
+
+  $("signupTab")?.classList.toggle("active", signup);
+  $("loginTab")?.classList.toggle("active", !signup);
 
   if ($("authMessage")) $("authMessage").textContent = "";
 }
 
 function closeAuthModal() {
-  $("authModal")?.classList.remove("active");
+  const modal = $("authModal");
+  if (!modal) return;
+
+  modal.classList.remove("active");
+  modal.classList.add("hidden");
 }
 
 $("modalClose")?.addEventListener("click", closeAuthModal);
 $("modalBackdrop")?.addEventListener("click", closeAuthModal);
-$("loginTab")?.addEventListener("click", () => showAuthModal("login"));
-$("signupTab")?.addEventListener("click", () => showAuthModal("signup"));
+
+$("loginTab")?.addEventListener("click", () => {
+  showAuthModal("login");
+});
+
+$("signupTab")?.addEventListener("click", () => {
+  showAuthModal("signup");
+});
+
+// ==========================================
+// PUBLIC PROFILE SYNC
+// ==========================================
+
+async function syncPublicProfile(profile = {}, avatar = {}) {
+  if (!currentUser) return;
+
+  const publicData = {
+    name:
+      profile.name ||
+      currentUser.displayName ||
+      "Worldly User",
+
+    photoURL:
+      profile.photoURL ||
+      currentUser.photoURL ||
+      "",
+
+    country: profile.country || "",
+    bio: profile.bio || "",
+    interests: profile.interests || "",
+
+    avatar: {
+      name: avatar.name || "Worldly User",
+      skin: avatar.skin || "medium",
+      hair: avatar.hair || "black",
+      outfit: avatar.outfit || "purple"
+    },
+
+    updatedAt: Date.now()
+  };
+
+  await set(
+    ref(database, `publicProfiles/${currentUser.uid}`),
+    publicData
+  );
+}
+
+// ==========================================
+// AUTHENTICATION
+// ==========================================
 
 $("authForm")?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -119,10 +175,16 @@ $("authForm")?.addEventListener("submit", async (event) => {
   const email = $("emailInput")?.value.trim();
   const password = $("passwordInput")?.value;
   const name = $("nameInput")?.value.trim();
+
   const button = $("submitBtn");
 
   if (!email || !password) {
     showAuthMessage("Please enter your email and password.");
+    return;
+  }
+
+  if (authMode === "signup" && !name) {
+    showAuthMessage("Please enter your name.");
     return;
   }
 
@@ -133,26 +195,37 @@ $("authForm")?.addEventListener("submit", async (event) => {
 
   try {
     if (authMode === "signup") {
-      if (!name) throw new Error("Please enter your name.");
-
       const result = await createUserWithEmailAndPassword(
         auth,
         email,
         password
       );
 
-      await updateProfile(result.user, { displayName: name });
+      await updateProfile(result.user, {
+        displayName: name
+      });
 
-      await set(ref(database, `users/${result.user.uid}/profile`), {
+      const profile = {
         name,
         email,
         country: "",
         bio: "",
         interests: "",
         photoURL: ""
-      });
+      };
+
+      await set(
+        ref(database, `users/${result.user.uid}/profile`),
+        profile
+      );
+
+      await syncPublicProfile(profile);
     } else {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
     }
 
     closeAuthModal();
@@ -175,7 +248,7 @@ $("googleBtn")?.addEventListener("click", async () => {
     closeAuthModal();
     showToast("Google login successful!");
   } catch (error) {
-    console.error(error);
+    console.error("Google login error:", error);
     showAuthMessage(error.message);
   }
 });
@@ -203,10 +276,13 @@ findElement("signupBtn", "navSignup")?.addEventListener(
   () => showAuthModal("signup")
 );
 
-$("heroJoin")?.addEventListener(
-  "click",
-  () => showAuthModal("signup")
-);
+$("heroJoin")?.addEventListener("click", () => {
+  showAuthModal("signup");
+});
+
+$("bottomJoin")?.addEventListener("click", () => {
+  showAuthModal("signup");
+});
 
 $("enterIslandBtn")?.addEventListener("click", () => {
   if (!currentUser) {
@@ -232,10 +308,18 @@ async function loadUserProfile() {
       ref(database, `users/${currentUser.uid}/profile`)
     );
 
-    const profile = snapshot.exists() ? snapshot.val() : {};
-    const name = profile.name || currentUser.displayName || "Worldly User";
+    const profile = snapshot.exists()
+      ? snapshot.val()
+      : {};
 
-    if ($("profileDisplayName")) $("profileDisplayName").textContent = name;
+    const name =
+      profile.name ||
+      currentUser.displayName ||
+      "Worldly User";
+
+    if ($("profileDisplayName")) {
+      $("profileDisplayName").textContent = name;
+    }
 
     if ($("profileDisplayCountry")) {
       $("profileDisplayCountry").textContent =
@@ -253,8 +337,15 @@ async function loadUserProfile() {
     }
 
     if ($("profileName")) $("profileName").value = name;
-    if ($("profileCountry")) $("profileCountry").value = profile.country || "";
-    if ($("profileBio")) $("profileBio").value = profile.bio || "";
+
+    if ($("profileCountry")) {
+      $("profileCountry").value = profile.country || "";
+    }
+
+    if ($("profileBio")) {
+      $("profileBio").value = profile.bio || "";
+    }
+
     if ($("profileInterests")) {
       $("profileInterests").value = profile.interests || "";
     }
@@ -268,17 +359,25 @@ async function loadUserProfile() {
     if (photo && $("profilePhoto")) {
       $("profilePhoto").src = photo;
     }
+
+    await syncPublicProfile(profile, avatarSettings);
   } catch (error) {
     console.error("Profile loading error:", error);
   }
 }
 
+// Profile photo preview
 $("profilePhotoFile")?.addEventListener("change", (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
 
   if (!file.type.startsWith("image/")) {
     showToast("Please select an image.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showToast("Image must be smaller than 5 MB.");
     return;
   }
 
@@ -291,7 +390,8 @@ $("profilePhotoFile")?.addEventListener("change", (event) => {
   };
 
   reader.readAsDataURL(file);
-  showToast("Photo preview updated.");
+
+  showToast("Photo preview updated. Save a hosted photo URL to publish it.");
 });
 
 $("profileForm")?.addEventListener("submit", async (event) => {
@@ -304,6 +404,7 @@ $("profileForm")?.addEventListener("submit", async (event) => {
 
   const profile = {
     name: $("profileName")?.value.trim() || "Worldly User",
+    email: currentUser.email || "",
     country: $("profileCountry")?.value.trim() || "",
     bio: $("profileBio")?.value.trim() || "",
     interests: $("profileInterests")?.value.trim() || "",
@@ -317,18 +418,22 @@ $("profileForm")?.addEventListener("submit", async (event) => {
     );
 
     if (profile.name !== currentUser.displayName) {
-      await updateProfile(currentUser, { displayName: profile.name });
+      await updateProfile(currentUser, {
+        displayName: profile.name
+      });
     }
 
+    await syncPublicProfile(profile, avatarSettings);
     await loadUserProfile();
 
     if ($("profileMessage")) {
-      $("profileMessage").textContent = "Profile saved successfully!";
+      $("profileMessage").textContent =
+        "Profile saved successfully!";
     }
 
     showToast("Profile updated!");
   } catch (error) {
-    console.error(error);
+    console.error("Profile save error:", error);
 
     if ($("profileMessage")) {
       $("profileMessage").textContent =
@@ -366,9 +471,13 @@ async function loadSavedAvatar() {
       $("avatarName").textContent = avatarSettings.name;
     }
 
-    window.dispatchEvent(new CustomEvent("worldly:avatar-update", {
-      detail: { ...avatarSettings }
-    }));
+    window.dispatchEvent(
+      new CustomEvent("worldly:avatar-update", {
+        detail: { ...avatarSettings }
+      })
+    );
+
+    await syncPublicProfile({}, avatarSettings);
   } catch (error) {
     console.error("Avatar loading error:", error);
   }
@@ -386,19 +495,33 @@ function openAvatarCreator() {
     $("avatarNameInput").value = avatarSettings.name;
   }
 
-  if ($("avatarSkin")) $("avatarSkin").value = avatarSettings.skin;
-  if ($("avatarHair")) $("avatarHair").value = avatarSettings.hair;
-  if ($("avatarOutfit")) $("avatarOutfit").value = avatarSettings.outfit;
+  if ($("avatarSkin")) {
+    $("avatarSkin").value = avatarSettings.skin;
+  }
+
+  if ($("avatarHair")) {
+    $("avatarHair").value = avatarSettings.hair;
+  }
+
+  if ($("avatarOutfit")) {
+    $("avatarOutfit").value = avatarSettings.outfit;
+  }
 }
 
-$("avatarCustomizeBtn")?.addEventListener("click", openAvatarCreator);
+$("avatarCustomizeBtn")?.addEventListener(
+  "click",
+  openAvatarCreator
+);
 
 $("closeAvatarCreator")?.addEventListener("click", () => {
   avatarCreator?.classList.remove("active");
 });
 
 $("saveAvatarBtn")?.addEventListener("click", async () => {
-  if (!currentUser) return showAuthModal("login");
+  if (!currentUser) {
+    showAuthModal("login");
+    return;
+  }
 
   avatarSettings.name =
     $("avatarNameInput")?.value.trim() || "Worldly User";
@@ -413,26 +536,28 @@ $("saveAvatarBtn")?.addEventListener("click", async () => {
       avatarSettings
     );
 
+    await syncPublicProfile({}, avatarSettings);
+
     if ($("avatarName")) {
       $("avatarName").textContent = avatarSettings.name;
     }
 
-    window.dispatchEvent(new CustomEvent("worldly:avatar-update", {
-      detail: { ...avatarSettings }
-    }));
+    window.dispatchEvent(
+      new CustomEvent("worldly:avatar-update", {
+        detail: { ...avatarSettings }
+      })
+    );
 
     avatarCreator?.classList.remove("active");
     showToast("Avatar saved!");
   } catch (error) {
-    console.error(error);
+    console.error("Avatar save error:", error);
     showToast("Could not save avatar: " + error.message);
   }
 });
 
 // ==========================================
-// FIREBASE BOTTLE SYSTEM
-// Public metadata is stored separately
-// from private message content.
+// BOTTLE SYSTEM
 // ==========================================
 
 function updateBottleCount(count) {
@@ -442,14 +567,16 @@ function updateBottleCount(count) {
 }
 
 function startBottleListener() {
-  if (stopBottleListener) stopBottleListener();
-
-  const bottlesDatabaseRef = ref(database, "bottles");
+  if (stopBottleListener) {
+    stopBottleListener();
+  }
 
   stopBottleListener = onValue(
-    bottlesDatabaseRef,
+    ref(database, "bottles"),
     (snapshot) => {
-      allBottles = snapshot.exists() ? snapshot.val() : {};
+      allBottles = snapshot.exists()
+        ? snapshot.val()
+        : {};
 
       const availableBottles = Object.entries(allBottles)
         .filter(([id, bottle]) =>
@@ -457,19 +584,24 @@ function startBottleListener() {
           bottle.status === "available" &&
           bottle.senderId !== currentUser?.uid
         )
-        .map(([id, bottle]) => ({ id, ...bottle }));
+        .map(([id, bottle]) => ({
+          id,
+          ...bottle
+        }));
 
       updateBottleCount(availableBottles.length);
 
-      window.dispatchEvent(new CustomEvent("worldly:bottles-update", {
-        detail: availableBottles
-      }));
+      window.dispatchEvent(
+        new CustomEvent("worldly:bottles-update", {
+          detail: availableBottles
+        })
+      );
 
       renderBottleInbox(availableBottles);
     },
     (error) => {
       console.error("Bottle listener error:", error);
-      showToast("Could not load ocean bottles. Check Firebase rules.");
+      showToast("Could not load bottles. Check Firebase Rules.");
     }
   );
 }
@@ -520,7 +652,6 @@ function renderBottleInbox(bottles) {
 
 // ==========================================
 // CLAIM BOTTLE
-// ATOMIC FIREBASE TRANSACTION
 // ==========================================
 
 async function claimBottle(bottleId) {
@@ -533,24 +664,30 @@ async function claimBottle(bottleId) {
 
   claimingBottle = true;
 
-  const bottleRef = ref(database, `bottles/${bottleId}`);
-
   try {
-    const result = await runTransaction(bottleRef, (bottle) => {
-      if (!bottle) return;
+    const bottleRef = ref(
+      database,
+      `bottles/${bottleId}`
+    );
 
-      if (bottle.status !== "available") return;
+    const result = await runTransaction(
+      bottleRef,
+      (bottle) => {
+        if (!bottle) return;
 
-      if (bottle.senderId === currentUser.uid) return;
+        if (bottle.status !== "available") return;
 
-      bottle.status = "claimed";
-      bottle.claimedBy = currentUser.uid;
-      bottle.claimedByName =
-        currentUser.displayName || "Worldly User";
-      bottle.claimedAt = Date.now();
+        if (bottle.senderId === currentUser.uid) return;
 
-      return bottle;
-    });
+        bottle.status = "claimed";
+        bottle.claimedBy = currentUser.uid;
+        bottle.claimedByName =
+          currentUser.displayName || "Worldly User";
+        bottle.claimedAt = Date.now();
+
+        return bottle;
+      }
+    );
 
     if (!result.committed) {
       showToast("This bottle has already been claimed.");
@@ -559,17 +696,13 @@ async function claimBottle(bottleId) {
 
     const claimedData = result.snapshot.val();
 
-    // Read the private message only after successful claim.
-    const privateMessageRef = ref(
-      database,
-      `bottleMessages/${bottleId}`
+    const messageSnapshot = await get(
+      ref(database, `bottleMessages/${bottleId}`)
     );
-
-    const messageSnapshot = await get(privateMessageRef);
 
     if (!messageSnapshot.exists()) {
       throw new Error(
-        "The private message could not be found. Please check Firebase rules."
+        "Message not found. Check message permissions."
       );
     }
 
@@ -582,7 +715,6 @@ async function claimBottle(bottleId) {
     };
 
     openFoundMessage(selectedBottle);
-
     showToast("You found a message!");
   } catch (error) {
     console.error("Bottle claim error:", error);
@@ -592,20 +724,16 @@ async function claimBottle(bottleId) {
   }
 }
 
-// ==========================================
-// 3D BOTTLE CLICK EVENT
-// ==========================================
-
-window.addEventListener("worldly:bottle-selected", (event) => {
-  const bottleId = event.detail?.bottleId;
-
-  if (!bottleId) return;
-
-  claimBottle(bottleId);
-});
+window.addEventListener(
+  "worldly:bottle-selected",
+  (event) => {
+    const bottleId = event.detail?.bottleId;
+    if (bottleId) claimBottle(bottleId);
+  }
+);
 
 // ==========================================
-// OPEN FOUND MESSAGE
+// FOUND MESSAGE
 // ==========================================
 
 function openFoundMessage(bottle) {
@@ -652,13 +780,13 @@ $("bottleMessage")?.addEventListener("input", () => {
   }
 
   if ($("messageCharCount")) {
-    $("messageCharCount").textContent = `${message.length}/250`;
+    $("messageCharCount").textContent =
+      `${message.length}/250`;
   }
 });
 
 // ==========================================
 // THROW BOTTLE
-// SAVE PUBLIC METADATA + PRIVATE MESSAGE
 // ==========================================
 
 $("throwBottleBtn")?.addEventListener("click", async () => {
@@ -716,25 +844,31 @@ $("throwBottleBtn")?.addEventListener("click", async () => {
       claimedAt: null
     };
 
+    const privateMessage = {
+      message,
+      senderId: currentUser.uid
+    };
+
     const updates = {};
 
     updates[`bottles/${bottleId}`] = publicMetadata;
-
-    updates[`bottleMessages/${bottleId}`] = {
-      message
-    };
+    updates[`bottleMessages/${bottleId}`] = privateMessage;
 
     await update(ref(database), updates);
 
-    window.dispatchEvent(new CustomEvent("worldly:throw-bottle", {
-      detail: {
-        message,
-        senderId: currentUser.uid,
-        senderName
-      }
-    }));
+    window.dispatchEvent(
+      new CustomEvent("worldly:throw-bottle", {
+        detail: {
+          message,
+          senderId: currentUser.uid,
+          senderName
+        }
+      })
+    );
 
-    $("bottleMessage").value = "";
+    if ($("bottleMessage")) {
+      $("bottleMessage").value = "";
+    }
 
     if ($("bottlePaper")) {
       $("bottlePaper").textContent =
@@ -759,7 +893,6 @@ $("throwBottleBtn")?.addEventListener("click", async () => {
         $("bottleStatus").textContent = "";
       }
     }, 1500);
-
   } catch (error) {
     console.error("Bottle sending error:", error);
 
@@ -815,9 +948,11 @@ onAuthStateChanged(auth, async (user) => {
     updateBottleCount(0);
     renderBottleInbox([]);
 
-    window.dispatchEvent(new CustomEvent("worldly:bottles-update", {
-      detail: []
-    }));
+    window.dispatchEvent(
+      new CustomEvent("worldly:bottles-update", {
+        detail: []
+      })
+    );
 
     closeAuthModal();
   }
@@ -830,7 +965,10 @@ onAuthStateChanged(auth, async (user) => {
 document.querySelectorAll("[data-scroll]").forEach((button) => {
   button.addEventListener("click", () => {
     const target = $(button.dataset.scroll);
-    target?.scrollIntoView({ behavior: "smooth" });
+
+    target?.scrollIntoView({
+      behavior: "smooth"
+    });
   });
 });
 
@@ -838,4 +976,4 @@ document.querySelectorAll("[data-scroll]").forEach((button) => {
 // WORLDLY READY
 // ==========================================
 
-console.log("Worldly Secure Bottle System Initialized!");
+console.log("Worldly Secure System Initialized!");
