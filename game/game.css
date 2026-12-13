@@ -712,3 +712,93 @@
     height: 44px;
   }
 }
+
+/* WORLDLY CHAT HTML STRUCTURE FIX */
+
+#privateChat .chat-panel {
+  width: min(100%, 680px);
+  height: min(720px, 88vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #102632;
+}
+
+#privateChat .chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+#privateChat .chat-user-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+#privateChat .chat-avatar {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(72,214,197,.3);
+  border-radius: 50%;
+  background: rgba(72,214,197,.12);
+  font-size: 24px;
+}
+
+#privateChat .chat-online-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  color: #9bb1bd;
+  font-size: 11px;
+}
+
+#privateChat .chat-online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #48d6a0;
+  box-shadow: 0 0 10px rgba(72,214,160,.5);
+}
+
+#privateChat .chat-status {
+  margin: 0;
+  padding: 0 15px 8px;
+  color: #9bb1bd;
+  font-size: 11px;
+}
+
+#privateChat .chat-empty {
+  margin: auto;
+  color: #9bb1bd;
+  text-align: center;
+}
+
+#privateChat .chat-empty span {
+  font-size: 35px;
+}
+
+#privateChat .chat-empty p {
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  #privateChat .chat-panel {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  #privateChat .chat-header {
+    padding: 17px 14px;
+  }
+}
+
