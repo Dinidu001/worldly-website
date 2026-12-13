@@ -23,6 +23,7 @@ import {
   onValue,
   runTransaction,
   serverTimestamp,
+  onDisconnect,
   query,
   orderByChild,
   limitToLast
@@ -65,6 +66,10 @@ const usersRef = ref(database, "users");
 
 const chatsRef = ref(database, "chats");
 
+const publicProfilesRef = ref(database, "publicProfiles");
+
+const onlineStatusRef = ref(database, "onlineStatus");
+
 // ==========================================
 // EXPORT FIREBASE FUNCTIONS
 // ==========================================
@@ -84,12 +89,14 @@ export {
   updateProfile,
 
   // Database references
-  ref,
   bottlesRef,
   usersRef,
   chatsRef,
+  publicProfilesRef,
+  onlineStatusRef,
 
   // Database operations
+  ref,
   set,
   get,
   update,
@@ -98,6 +105,7 @@ export {
   onValue,
   runTransaction,
   serverTimestamp,
+  onDisconnect,
   query,
   orderByChild,
   limitToLast
