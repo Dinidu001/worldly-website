@@ -271,21 +271,42 @@
 
         <!-- CHAT HEADER -->
         <div class="chat-header">
-          <div class="chat-user-info">
-            <div class="chat-avatar" aria-hidden="true">🌍</div>
 
-            <div>
+          <div class="chat-user-info">
+
+            <div class="chat-avatar-wrap">
+              <img
+                id="chatPartnerPhoto"
+                src="https://placehold.co/100x100/163342/ffffff?text=W"
+                alt="Chat partner profile photo"
+              >
+
+              <span
+                id="chatOnlineDot"
+                class="chat-online-dot offline"
+                aria-label="Offline"
+              ></span>
+            </div>
+
+            <div class="chat-user-details">
               <span class="eyebrow">PRIVATE CONNECTION</span>
+
               <h2 id="chatPartnerName">Worldly Traveler</h2>
 
-              <div class="chat-online-status">
-                <span class="chat-online-dot"></span>
-                <span id="chatOnlineLabel">Connected through a bottle</span>
-              </div>
+              <p id="chatStatus" aria-live="polite">
+                Connected through a bottle
+              </p>
             </div>
+
           </div>
 
-          <button id="closeChatBtn" class="panel-close" type="button" aria-label="Close chat">×</button>
+          <button
+            id="closeChatBtn"
+            class="panel-close"
+            type="button"
+            aria-label="Close chat"
+          >×</button>
+
         </div>
 
         <!-- CHAT MESSAGES -->
@@ -298,6 +319,7 @@
 
         <!-- CHAT FORM -->
         <form id="chatForm" class="chat-form">
+
           <input
             id="chatInput"
             type="text"
@@ -307,11 +329,13 @@
             required
           >
 
-          <button id="sendChatBtn" type="submit" aria-label="Send message">➤</button>
-        </form>
+          <button
+            id="sendChatBtn"
+            type="submit"
+            aria-label="Send message"
+          >➤</button>
 
-        <!-- CHAT STATUS -->
-        <p id="chatStatus" class="chat-status" aria-live="polite"></p>
+        </form>
 
       </div>
     </section>
@@ -382,40 +406,6 @@
 
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
-
-  <!-- PHOTO PREVIEW -->
-  <script>
-    const photoInput = document.getElementById("profilePhotoFile");
-    const photoPreview = document.getElementById("profilePhotoPreview");
-
-    let selectedPhotoURL = null;
-
-    photoInput.addEventListener("change", function () {
-      const file = this.files && this.files[0];
-
-      if (!file) return;
-
-      if (!file.type.startsWith("image/")) {
-        alert("Please choose a valid image file.");
-        this.value = "";
-        return;
-      }
-
-      if (file.size > 5 * 1024 * 1024) {
-        alert("Please choose an image smaller than 5 MB.");
-        this.value = "";
-        return;
-      }
-
-      if (selectedPhotoURL) {
-        URL.revokeObjectURL(selectedPhotoURL);
-      }
-
-      selectedPhotoURL = URL.createObjectURL(file);
-      photoPreview.src = selectedPhotoURL;
-      photoPreview.classList.remove("hidden");
-    });
-  </script>
 
   <!-- JAVASCRIPT MODULES -->
   <script type="module" src="app.js"></script>
